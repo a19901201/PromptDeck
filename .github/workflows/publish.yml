@@ -1,0 +1,86 @@
+name: Publish Extension
+
+# 發布流程（main-first）：main → release 的同步 PR 合併後即自動發布。
+# main 分支本身不發布，避免每次一般合併都觸發上架。
+on:
+  push:
+    branches: [release]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # 建立 tag 與 GitHub Release 附掛 .vsix
+  id-token: write   # vsce Trusted Publishing 需要 GitHub Actions OIDC token
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      OVSX_PAT: ${{ secrets.OVSX_PAT }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Compile
+        run: npm run compile
+
+      # 版本守門：Marketplace 不接受重複版本。偵測到同版本已上架時整段跳過
+      # （純文件 PR 合併不發新版屬正常情況）；要發新版請在 PR 中 bump package.json。
+      - name: Guard - skip when version already published
+        id: guard
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          PUBLISHER=$(node -p "require('./package.json').publisher")
+          NAME=$(node -p "require('./package.json').name")
+          QUERY=$(printf '{"filters":[{"criteria":[{"filterType":7,"value":"%s.%s"}]}],"flags":914}' "$PUBLISHER" "$NAME")
+          LATEST=$(curl -sS -X POST 'https://marketplace.visualstudio.com/_apis/public/gallery/extensionquery' \
+            -H 'Content-Type: application/json' \
+            -H 'Accept: application/json;api-version=7.2-preview.1' \
+            -d "$QUERY" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const j=JSON.parse(d);const v=j.results[0].extensions[0].versions[0].version;console.log(v||'')}catch(e){console.log('')}})")
+          echo "本地版本: $VERSION，Marketplace 最新版本: ${LATEST:-（無）}"
+          if [ "$VERSION" = "$LATEST" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "::warning::版本 $VERSION 已存在於 Marketplace，本次不發布。要發新版請在 PR 中 bump package.json。"
+            echo "### 未發布：版本 $VERSION 已存在於 Marketplace" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
+      - name: Package VSIX
+        if: steps.guard.outputs.skip == 'false'
+        run: npx @vscode/vsce package --out promptdeck.vsix
+
+      # Trusted Publishing：以 GitHub OIDC token 換取 15 分鐘有效的 session token，
+      # 流程不保存任何 PAT；換取失敗直接中止，不會退回 PAT。
+      - name: Publish to VS Code Marketplace
+        if: steps.guard.outputs.skip == 'false'
+        run: npx @vscode/vsce publish --oidc
+
+      # Open VSX 沒有 OIDC 交換機制，權杖來自 GitHub Actions Secret `OVSX_PAT`。
+      # 未設定 secret 時只跳過這一步，不讓 Marketplace 已成功的發布整體失敗。
+      - name: Publish to Open VSX
+        if: steps.guard.outputs.skip == 'false' && env.OVSX_PAT != ''
+        run: npx ovsx publish promptdeck.vsix --pat "$OVSX_PAT"
+
+      - name: Warn when Open VSX secret is missing
+        if: steps.guard.outputs.skip == 'false' && env.OVSX_PAT == ''
+        run: |
+          echo "::warning::未設定 Secrets.OVSX_PAT，已跳過 Open VSX 發布。"
+          echo "### Open VSX 未發布：缺少 Secrets.OVSX_PAT" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Create GitHub Release
+        if: steps.guard.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          gh release create "v$VERSION" promptdeck.vsix \
+            --title "v$VERSION" \
+            --generate-notes \
+            --target "$GITHUB_SHA"

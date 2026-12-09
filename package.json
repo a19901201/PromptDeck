@@ -1,0 +1,85 @@
+{
+  "name": "promptdeck",
+  "displayName": "PromptDeck",
+  "description": "Cross-project AI prompt staging sidebar with folders, drag-and-drop ordering, and one-click copy.",
+  "version": "0.1.0",
+  "publisher": "a19901201",
+  "license": "MIT",
+  "icon": "resources/logo.png",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "prompt",
+    "ai",
+    "clipboard",
+    "snippets",
+    "sidebar",
+    "code-server",
+    "chatgpt",
+    "copilot"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/a19901201/PromptDeck.git"
+  },
+  "bugs": {
+    "url": "https://github.com/a19901201/PromptDeck/issues"
+  },
+  "homepage": "https://github.com/a19901201/PromptDeck#readme",
+  "main": "./out/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "promptdeck",
+          "title": "PromptDeck",
+          "icon": "resources/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "promptdeck": [
+        {
+          "type": "webview",
+          "id": "promptdeck.sidebar",
+          "name": "Prompts"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "PromptDeck",
+      "properties": {
+        "promptdeck.fontSize": {
+          "type": "number",
+          "default": 13,
+          "minimum": 11,
+          "maximum": 24,
+          "description": "Card text size in pixels. 卡片文字大小（px）。"
+        },
+        "promptdeck.autoMarkUsedOnCopy": {
+          "type": "boolean",
+          "default": true,
+          "description": "Mark a prompt as used right after it is copied. 複製後自動標記為已使用。"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p .",
+    "watch": "tsc -w -p .",
+    "package": "vsce package",
+    "publish": "vsce publish"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^4.1.1",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,530 @@
+(function () {
+  'use strict';
+
+  const DEFAULT_FOLDER_ID = 'general';
+
+  const vscode = acquireVsCodeApi();
+
+  const folderBar = document.getElementById('folderBar');
+  const list = document.getElementById('list');
+  const composer = document.getElementById('composer');
+  const addButton = document.getElementById('addButton');
+  const addFolderButton = document.getElementById('addFolderButton');
+
+  const state = { folders: [], prompts: [], fontSize: 13, autoMarkUsed: true };
+
+  const saved = vscode.getState() || {};
+  let activeFolderId = typeof saved.activeFolderId === 'string' ? saved.activeFolderId : null;
+  let editingId = null;
+  let pendingDeleteId = null;
+  let pendingDeleteTimer = 0;
+  let draggingId = null;
+  let dropTarget = null;
+
+  function post(message) {
+    vscode.postMessage(message);
+  }
+
+  function actionButton(label, title, onClick) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'action';
+    button.textContent = label;
+    button.title = title;
+    button.addEventListener('click', function (event) {
+      event.stopPropagation();
+      onClick();
+    });
+    return button;
+  }
+
+  function activeFolder() {
+    return state.folders.find(function (folder) {
+      return folder.id === activeFolderId;
+    });
+  }
+
+  function saveActiveFolder() {
+    vscode.setState({ activeFolderId: activeFolderId });
+  }
+
+  function setActiveFolder(id) {
+    activeFolderId = id;
+    editingId = null;
+    clearPendingDelete();
+    saveActiveFolder();
+    render();
+  }
+
+  function clearPendingDelete() {
+    if (pendingDeleteTimer) {
+      window.clearTimeout(pendingDeleteTimer);
+      pendingDeleteTimer = 0;
+    }
+    pendingDeleteId = null;
+  }
+
+  function render() {
+    document.documentElement.style.setProperty('--promptdeck-font-size', state.fontSize + 'px');
+    renderFolders();
+    renderList();
+  }
+
+  function applyState(next) {
+    state.folders = Array.isArray(next.folders) ? next.folders : [];
+    state.prompts = Array.isArray(next.prompts) ? next.prompts : [];
+    state.fontSize = typeof next.fontSize === 'number' ? next.fontSize : 13;
+    state.autoMarkUsed = next.autoMarkUsed !== false;
+
+    const exists = state.folders.some(function (folder) {
+      return folder.id === activeFolderId;
+    });
+    if (!exists) {
+      activeFolderId = state.folders.length > 0 ? state.folders[0].id : DEFAULT_FOLDER_ID;
+      saveActiveFolder();
+    }
+
+    if (editingId && !state.prompts.some(function (prompt) { return prompt.id === editingId; })) {
+      editingId = null;
+    }
+
+    render();
+  }
+
+  /* ---------- folders ---------- */
+
+  function renderFolders() {
+    folderBar.textContent = '';
+    state.folders.forEach(function (folder) {
+      folderBar.appendChild(createFolderTab(folder));
+    });
+  }
+
+  function createFolderTab(folder) {
+    const isActive = folder.id === activeFolderId;
+    const tab = document.createElement('div');
+    tab.className = 'folder-tab' + (isActive ? ' active' : '');
+    tab.setAttribute('role', 'tab');
+    tab.setAttribute('aria-selected', String(isActive));
+    tab.tabIndex = 0;
+    tab.dataset.folderId = folder.id;
+
+    const label = document.createElement('span');
+    label.textContent = folder.name;
+    label.title = folder.name;
+    tab.appendChild(label);
+
+    tab.addEventListener('click', function () {
+      setActiveFolder(folder.id);
+    });
+    tab.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        setActiveFolder(folder.id);
+      }
+    });
+    tab.addEventListener('dblclick', function (event) {
+      event.preventDefault();
+      startFolderRename(tab, folder);
+    });
+
+    if (folder.id !== DEFAULT_FOLDER_ID) {
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'action danger';
+      remove.textContent = '\u00d7';
+      remove.title = 'Delete folder';
+      remove.setAttribute('aria-label', 'Delete folder ' + folder.name);
+      remove.addEventListener('click', function (event) {
+        event.stopPropagation();
+        post({ type: 'deleteFolder', id: folder.id });
+      });
+      tab.appendChild(remove);
+    }
+
+    tab.addEventListener('dragover', function (event) {
+      if (!draggingId) {
+        return;
+      }
+      event.preventDefault();
+      tab.classList.add('drop-target');
+    });
+    tab.addEventListener('dragleave', function () {
+      tab.classList.remove('drop-target');
+    });
+    tab.addEventListener('drop', function (event) {
+      if (!draggingId) {
+        return;
+      }
+      event.preventDefault();
+      tab.classList.remove('drop-target');
+      const movedId = draggingId;
+      finishDrag();
+      const dragged = state.prompts.find(function (prompt) {
+        return prompt.id === movedId;
+      });
+      if (!dragged || dragged.folderId === folder.id) {
+        return;
+      }
+      const index = state.prompts.filter(function (prompt) {
+        return prompt.folderId === folder.id && prompt.used === dragged.used;
+      }).length;
+      post({ type: 'movePrompt', id: dragged.id, folderId: folder.id, index: index });
+    });
+
+    return tab;
+  }
+
+  function startFolderRename(tab, folder) {
+    const label = tab.querySelector('span');
+    if (!label) {
+      return;
+    }
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'folder-rename';
+    input.value = folder.name;
+    tab.replaceChild(input, label);
+    input.focus();
+    input.select();
+
+    let settled = false;
+    function finish(commit) {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      const value = input.value.trim();
+      if (commit && value && value !== folder.name) {
+        post({ type: 'renameFolder', id: folder.id, name: value });
+      }
+      renderFolders();
+    }
+
+    input.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        finish(true);
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        finish(false);
+      }
+    });
+    input.addEventListener('blur', function () {
+      finish(true);
+    });
+    input.addEventListener('click', function (event) {
+      event.stopPropagation();
+    });
+    input.addEventListener('dblclick', function (event) {
+      event.stopPropagation();
+    });
+  }
+
+  /* ---------- prompts ---------- */
+
+  function renderList() {
+    list.textContent = '';
+
+    const prompts = state.prompts.filter(function (prompt) {
+      return prompt.folderId === activeFolderId;
+    });
+
+    if (prompts.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = 'No prompts yet. Type one below, then press Ctrl+Enter.';
+      list.appendChild(empty);
+      return;
+    }
+
+    prompts.forEach(function (prompt) {
+      list.appendChild(createCard(prompt));
+    });
+  }
+
+  function createCard(prompt) {
+    const card = document.createElement('div');
+    card.className = 'card' + (prompt.used ? ' used' : '');
+    card.dataset.id = prompt.id;
+    card.draggable = true;
+
+    card.addEventListener('dragstart', function (event) {
+      draggingId = prompt.id;
+      card.classList.add('dragging');
+      if (event.dataTransfer) {
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', prompt.id);
+      }
+    });
+    card.addEventListener('dragend', finishDrag);
+    card.addEventListener('dragover', function (event) {
+      handleDragOver(event, prompt, card);
+    });
+    card.addEventListener('drop', handleDrop);
+
+    if (editingId === prompt.id) {
+      card.appendChild(createEditor(prompt));
+      return card;
+    }
+
+    const text = document.createElement('p');
+    text.className = 'card-text';
+    text.textContent = prompt.text;
+    text.title = 'Double-click to edit';
+    text.addEventListener('dblclick', function () {
+      editingId = prompt.id;
+      renderList();
+    });
+    card.appendChild(text);
+
+    const actions = document.createElement('div');
+    actions.className = 'card-actions';
+
+    actions.appendChild(
+      actionButton('Copy', 'Copy to clipboard', function () {
+        post({ type: 'copyPrompt', id: prompt.id });
+      })
+    );
+
+    const usedButton = actionButton(
+      'Used',
+      prompt.used ? 'Mark as not used' : 'Mark as used',
+      function () {
+        post({ type: 'toggleUsed', id: prompt.id });
+      }
+    );
+    if (prompt.used) {
+      usedButton.classList.add('active');
+      usedButton.setAttribute('aria-pressed', 'true');
+    } else {
+      usedButton.setAttribute('aria-pressed', 'false');
+    }
+    actions.appendChild(usedButton);
+
+    const confirming = pendingDeleteId === prompt.id;
+    const deleteButton = actionButton(
+      confirming ? 'Confirm' : 'Delete',
+      confirming ? 'Click again to delete' : 'Delete prompt',
+      function () {
+        if (pendingDeleteId === prompt.id) {
+          clearPendingDelete();
+          post({ type: 'deletePrompt', id: prompt.id });
+          return;
+        }
+        pendingDeleteId = prompt.id;
+        renderList();
+        pendingDeleteTimer = window.setTimeout(function () {
+          clearPendingDelete();
+          renderList();
+        }, 3000);
+      }
+    );
+    deleteButton.classList.add('danger');
+    actions.appendChild(deleteButton);
+
+    card.appendChild(actions);
+    return card;
+  }
+
+  function createEditor(prompt) {
+    const editor = document.createElement('textarea');
+    editor.className = 'editor';
+    editor.value = prompt.text;
+    editor.rows = Math.min(12, Math.max(3, prompt.text.split('\n').length));
+
+    let settled = false;
+    function commit() {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      editingId = null;
+      if (editor.value.trim() && editor.value !== prompt.text) {
+        post({ type: 'updatePrompt', id: prompt.id, text: editor.value });
+      } else {
+        renderList();
+      }
+    }
+    function cancel() {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      editingId = null;
+      renderList();
+    }
+
+    editor.addEventListener('keydown', function (event) {
+      if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+        event.preventDefault();
+        commit();
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        cancel();
+      }
+    });
+    editor.addEventListener('blur', commit);
+
+    window.setTimeout(function () {
+      editor.focus();
+      editor.setSelectionRange(editor.value.length, editor.value.length);
+    }, 0);
+
+    return editor;
+  }
+
+  /* ---------- drag helpers ---------- */
+
+  function clearDropMarks() {
+    dropTarget = null;
+    Array.prototype.forEach.call(
+      list.querySelectorAll('.drop-before, .drop-after'),
+      function (node) {
+        node.classList.remove('drop-before', 'drop-after');
+      }
+    );
+  }
+
+  function finishDrag() {
+    draggingId = null;
+    clearDropMarks();
+    Array.prototype.forEach.call(list.querySelectorAll('.dragging'), function (node) {
+      node.classList.remove('dragging');
+    });
+  }
+
+  function handleDragOver(event, prompt, card) {
+    const dragged = state.prompts.find(function (item) {
+      return item.id === draggingId;
+    });
+    if (!dragged || dragged.id === prompt.id || dragged.used !== prompt.used) {
+      return;
+    }
+
+    event.preventDefault();
+    if (event.dataTransfer) {
+      event.dataTransfer.dropEffect = 'move';
+    }
+
+    const rect = card.getBoundingClientRect();
+    const after = event.clientY > rect.top + rect.height / 2;
+    clearDropMarks();
+    card.classList.add(after ? 'drop-after' : 'drop-before');
+    dropTarget = { id: prompt.id, after: after };
+  }
+
+  function handleDrop(event) {
+    event.preventDefault();
+    const movedId = draggingId;
+    const target = dropTarget;
+    finishDrag();
+
+    if (!movedId || !target) {
+      return;
+    }
+
+    const dragged = state.prompts.find(function (item) {
+      return item.id === movedId;
+    });
+    if (!dragged) {
+      return;
+    }
+
+    const siblings = state.prompts.filter(function (item) {
+      return (
+        item.folderId === activeFolderId &&
+        item.used === dragged.used &&
+        item.id !== dragged.id
+      );
+    });
+    const position = siblings.findIndex(function (item) {
+      return item.id === target.id;
+    });
+    const index = position < 0 ? siblings.length : target.after ? position + 1 : position;
+
+    post({ type: 'movePrompt', id: dragged.id, folderId: activeFolderId, index: index });
+  }
+
+  /* ---------- composer ---------- */
+
+  function submitComposer() {
+    const text = composer.value.trim();
+    if (!text) {
+      composer.focus();
+      return;
+    }
+    post({ type: 'addPrompt', folderId: activeFolderId, text: text });
+    composer.value = '';
+    composer.focus();
+  }
+
+  composer.addEventListener('keydown', function (event) {
+    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+      event.preventDefault();
+      submitComposer();
+    }
+  });
+  addButton.addEventListener('click', submitComposer);
+
+  /* ---------- folder creation ---------- */
+
+  function startFolderCreate() {
+    if (folderBar.querySelector('.folder-rename')) {
+      return;
+    }
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'folder-rename';
+    input.placeholder = 'Folder name';
+    input.setAttribute('aria-label', 'New folder name');
+    folderBar.appendChild(input);
+    input.focus();
+
+    let settled = false;
+    function finish(commit) {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      const value = input.value.trim();
+      if (input.parentNode) {
+        input.parentNode.removeChild(input);
+      }
+      if (commit && value) {
+        post({ type: 'addFolder', name: value });
+      } else {
+        renderFolders();
+      }
+    }
+
+    input.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        finish(true);
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        finish(false);
+      }
+    });
+    input.addEventListener('blur', function () {
+      finish(true);
+    });
+  }
+
+  addFolderButton.addEventListener('click', startFolderCreate);
+
+  /* ---------- extension messages ---------- */
+
+  window.addEventListener('message', function (event) {
+    const message = event.data;
+    if (!message || message.type !== 'state') {
+      return;
+    }
+    applyState(message.state || {});
+  });
+
+  post({ type: 'ready' });
+})();
