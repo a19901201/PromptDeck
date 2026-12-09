@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { currentLanguage, currentStrings, format, WebviewStrings } from './i18n';
 import { DEFAULT_FOLDER_ID, Prompt, PromptFolder, StorageManager } from './storageManager';
 
 const MEDIA_FOLDER = 'media';
@@ -8,12 +9,14 @@ interface WebviewState {
   folders: PromptFolder[];
   prompts: Prompt[];
   fontSize: number;
-  autoMarkUsed: boolean;
+  language: string;
+  strings: WebviewStrings;
 }
 
 /** Webview 送進擴充功能的訊息。 */
 type IncomingMessage =
   | { type: 'ready' }
+  | { type: 'openSettings' }
   | { type: 'addPrompt'; text?: string; folderId?: string }
   | { type: 'updatePrompt'; id?: string; text?: string }
   | { type: 'deletePrompt'; id?: string }
@@ -24,11 +27,10 @@ type IncomingMessage =
   | { type: 'renameFolder'; id?: string; name?: string }
   | { type: 'deleteFolder'; id?: string };
 
-function readConfig(): { fontSize: number; autoMarkUsed: boolean } {
+function readConfig(): { fontSize: number } {
   const config = vscode.workspace.getConfiguration('promptdeck');
   return {
-    fontSize: config.get<number>('fontSize', 13),
-    autoMarkUsed: config.get<boolean>('autoMarkUsedOnCopy', true)
+    fontSize: config.get<number>('fontSize', 13)
   };
 }
 
@@ -71,16 +73,25 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
     void this.postState();
   }
 
+  /** 語系變更後重建 HTML：靜態文字（placeholder、tooltip）寫在 HTML 內。 */
+  reloadHtml(): void {
+    if (!this.view) {
+      return;
+    }
+    this.view.webview.html = this.getHtml(this.view.webview);
+  }
+
   private async postState(): Promise<void> {
     if (!this.view) {
       return;
     }
-    const { fontSize, autoMarkUsed } = readConfig();
+    const { fontSize } = readConfig();
     const state: WebviewState = {
       folders: this.storage.getFolders(),
       prompts: this.storage.getPrompts(),
       fontSize,
-      autoMarkUsed
+      language: currentLanguage(),
+      strings: currentStrings().webview
     };
     await this.view.webview.postMessage({ type: 'state', state });
   }
@@ -95,12 +106,15 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
       case 'ready':
         await this.postState();
         return;
+      case 'openSettings':
+        await vscode.commands.executeCommand('promptdeck.openSettings');
+        return;
       case 'addPrompt': {
         if (typeof message.text !== 'string') {
           return;
         }
         if (!this.storage.addPrompt(message.text, message.folderId)) {
-          void vscode.window.showWarningMessage('Prompt is empty, nothing was added.');
+          void vscode.window.showWarningMessage(currentStrings().native.promptEmpty);
           return;
         }
         break;
@@ -110,7 +124,7 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
           return;
         }
         if (!this.storage.updatePrompt(message.id, message.text)) {
-          void vscode.window.showWarningMessage('Prompt text cannot be empty.');
+          void vscode.window.showWarningMessage(currentStrings().native.promptTextEmpty);
           return;
         }
         break;
@@ -148,7 +162,7 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
           return;
         }
         if (!this.storage.addFolder(message.name)) {
-          void vscode.window.showWarningMessage('Folder name is empty or already in use.');
+          void vscode.window.showWarningMessage(currentStrings().native.folderNameInvalid);
           return;
         }
         break;
@@ -158,7 +172,7 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
           return;
         }
         if (!this.storage.renameFolder(message.id, message.name)) {
-          void vscode.window.showWarningMessage('Folder name is empty or already in use.');
+          void vscode.window.showWarningMessage(currentStrings().native.folderNameInvalid);
           return;
         }
         break;
@@ -167,8 +181,11 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
         if (typeof message.id !== 'string') {
           return;
         }
+        const all = currentStrings();
+        const strings = all.native;
+        const deleteLabel = all.webview.delete;
         if (message.id === DEFAULT_FOLDER_ID) {
-          void vscode.window.showWarningMessage('The General folder cannot be deleted.');
+          void vscode.window.showWarningMessage(strings.generalCannotDelete);
           return;
         }
         const target = this.storage.getFolders().find((folder) => folder.id === message.id);
@@ -177,11 +194,11 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
         }
         const count = this.storage.getPrompts().filter((prompt) => prompt.folderId === message.id).length;
         const answer = await vscode.window.showWarningMessage(
-          `Delete folder "${target.name}" and its ${count} prompt(s)?`,
+          format(strings.deleteFolderConfirm, { name: target.name, count }),
           { modal: true },
-          'Delete'
+          deleteLabel
         );
-        if (answer !== 'Delete') {
+        if (answer !== deleteLabel) {
           return;
         }
         this.storage.deleteFolder(message.id);
@@ -201,18 +218,13 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
     }
 
     await vscode.env.clipboard.writeText(prompt.text);
-
-    const { autoMarkUsed } = readConfig();
-    if (autoMarkUsed && !prompt.used) {
-      this.storage.setUsed(id, true);
-    }
-
-    await this.postState();
-    vscode.window.setStatusBarMessage('$(clippy) Prompt copied to clipboard', 2000);
+    vscode.window.setStatusBarMessage(`$(clippy) ${currentStrings().native.copied}`, 2000);
   }
 
   private getHtml(webview: vscode.Webview): string {
     const nonce = createNonce();
+    const strings = currentStrings().webview;
+    const language = currentLanguage();
     const styleUri = webview.asWebviewUri(vscode.Uri.joinPath(this.extensionUri, MEDIA_FOLDER, 'main.css'));
     const scriptUri = webview.asWebviewUri(vscode.Uri.joinPath(this.extensionUri, MEDIA_FOLDER, 'main.js'));
     const csp = [
@@ -223,7 +235,7 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
     ].join('; ');
 
     return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${language}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -233,13 +245,14 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
 </head>
 <body>
   <header class="toolbar">
-    <div class="folder-bar" id="folderBar" role="tablist" aria-label="Folders"></div>
-    <button class="toolbar-button" id="addFolderButton" type="button" title="New folder" aria-label="New folder">+</button>
+    <div class="folder-bar" id="folderBar" role="tablist" aria-label="${strings.foldersLabel}"></div>
+    <button class="toolbar-button icon" id="settingsButton" type="button" title="${strings.settingsTitle}" aria-label="${strings.settingsTitle}">&#9881;</button>
+    <button class="toolbar-button" id="addFolderButton" type="button" title="${strings.newFolderTitle}" aria-label="${strings.newFolderTitle}">+</button>
   </header>
   <main class="list" id="list" aria-live="polite"></main>
   <footer class="composer">
-    <textarea id="composer" rows="3" placeholder="New prompt, Ctrl+Enter to add" aria-label="New prompt"></textarea>
-    <button class="toolbar-button primary" id="addButton" type="button" title="Add prompt">Add</button>
+    <textarea id="composer" rows="3" placeholder="${strings.composerPlaceholder}" aria-label="${strings.composerPlaceholder}"></textarea>
+    <button class="toolbar-button primary" id="addButton" type="button" title="${strings.addPromptTitle}">${strings.add}</button>
   </footer>
   <script nonce="${nonce}" src="${scriptUri}"></script>
 </body>

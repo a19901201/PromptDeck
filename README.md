@@ -1,106 +1,150 @@
 # PromptDeck
-A minimal prompt staging sidebar for VS Code and code-server: keep reusable AI prompts in one place, shared across every project. VS Code 與 code-server 的極簡 AI 提示詞暫存側邊欄，跨專案共用同一份提示詞，支援資料夾分類、拖曳排序與一鍵複製。
 
-## 為什麼需要它
+[![VS Marketplace](https://img.shields.io/visual-studio-marketplace/v/a19901201.promptdeck?label=Marketplace&logo=visualstudiocode)](https://marketplace.visualstudio.com/items?itemName=a19901201.promptdeck)
+[![Installs](https://img.shields.io/visual-studio-marketplace/i/a19901201.promptdeck?label=installs)](https://marketplace.visualstudio.com/items?itemName=a19901201.promptdeck)
+[![License](https://img.shields.io/github/license/a19901201/PromptDeck)](https://github.com/a19901201/PromptDeck/blob/main/LICENSE)
 
-臨時想到的提示詞、除錯用的問法、固定要貼給 AI 的專案背景說明，通常散落在各處的筆記與聊天視窗裡。PromptDeck 把這件事收進側邊欄：一個視圖、一份清單、一鍵複製，不多一個分頁、不多一個外部服務。
+**English** · [繁體中文](https://github.com/a19901201/PromptDeck/blob/main/README.zh-TW.md) · [简体中文](https://github.com/a19901201/PromptDeck/blob/main/README.zh-CN.md)
 
-- 資料存在 VS Code 的 `globalState`，不隨工作區切換而消失，開哪個專案都看得到
-- 完全離線，不連網、不上傳、無遙測
-- 沒有前端框架，介面以原生 DOM 與 VS Code 主題變數構成，安裝檔極小
+A reusable AI prompt staging sidebar for VS Code and other VS Code–compatible editors: one list, shared across every project, with folders, drag-and-drop ordering, and one-click copy.
 
-## 功能
+## Why PromptDeck
 
-- 跨專案共用：所有提示詞存於擴充功能的全域儲存，切換工作區、開啟遠端資料夾都維持同一份清單
-- 資料夾分類：預設提供不可刪除的 `General`，可自行新增、改名、刪除資料夾
-- 快速新增：輸入框按 `Ctrl+Enter`（macOS 為 `Cmd+Enter`）即可加入卡片，內容原樣保留換行
-- 拖曳排序：同一資料夾內以拖曳調整卡片順序，順序即時寫回儲存
-- 一鍵複製：點複製圖示即寫入系統剪貼簿，預設同時把該卡標記為「已使用」
-- 已使用標記：已使用的卡片會半透明、加刪除線並沉到資料夾底部，需要時可再點一次取消
-- 雙擊原地編輯：雙擊卡片文字即進入編輯，`Ctrl+Enter`／`Cmd+Enter` 或點擊外部存檔，`Esc` 取消
-- 深色與淺色自適應：所有顏色取自 VS Code 主題變數，跟隨使用者目前主題
+Half-formed prompts, debugging phrasings, and the project context you paste into an AI chat over and over usually end up scattered across notes and chat windows. PromptDeck pulls that into the sidebar: one view, one list, one click to copy. No extra tab, no external service.
 
-## 安裝
+- Prompts live in a plain JSON file, so they survive workspace switches and project changes
+- Fully offline: no network calls, no uploads, no telemetry
+- No front-end framework. The UI is plain DOM with VS Code theme variables, so the package stays tiny
 
-- VS Code Marketplace：搜尋 `PromptDeck`，或從擴充功能頁面安裝
-- Open VSX（VSCodium、code-server 等）：於 Open VSX 搜尋 `PromptDeck`
-- 手動安裝：下載發佈頁提供的 `.vsix`，執行 `code --install-extension promptdeck-0.1.0.vsix`
+## Features
 
-安裝後活動列會出現 PromptDeck 圖示，點擊即開啟側邊欄。若圖示被收合，可從「檢視 → 外觀 → 活動列」確認。
+- **Shared across projects**: every prompt is stored once, globally, so you see the same list in every workspace and remote folder
+- **Folders**: a built-in `General` folder that cannot be deleted, plus your own folders with rename and delete
+- **Fast entry**: type in the composer and press `Ctrl+Enter` (`Cmd+Enter` on macOS), or click Add; line breaks are preserved exactly
+- **Drag to reorder**: rearrange cards inside a folder, or drag a card onto a folder tab to move it
+- **Copy without side effects**: copying writes to the clipboard only. Marking a card as used is a separate, explicit action, so you can copy as many times as you like without the card greying out
+- **Used markers**: used cards turn semi-transparent, get a strikethrough, and sink to the bottom of the folder; click again to restore
+- **Inline editing**: double-click a card to edit; `Ctrl+Enter`/`Cmd+Enter` or clicking away saves, `Esc` cancels
+- **Four interface languages**: English, Traditional Chinese, Simplified Chinese, and Japanese. Follow the VS Code display language automatically or pin one on the settings page
+- **Configurable storage location**: use the platform default, or point PromptDeck at any folder or `.json` file you like
+- **Theme aware**: every colour comes from VS Code theme variables, so light and dark themes are handled automatically
 
-## 使用方式
+## Install
 
-- 新增提示詞：在底部輸入框輸入內容，按 `Ctrl+Enter`／`Cmd+Enter`，或點擊新增按鈕
-- 複製提示詞：點擊卡片右側複製圖示，內容即進入剪貼簿；已使用標記依設定自動套用
-- 切換已使用狀態：點擊卡片上的已使用圖示可切換，已使用卡片會沉底
-- 編輯提示詞：雙擊卡片文字，修改後以 `Ctrl+Enter`／`Cmd+Enter` 或點擊外部儲存
-- 刪除提示詞：點擊卡片右側刪除圖示
-- 排序提示詞：按住卡片拖曳到目標位置
-- 資料夾操作：點擊資料夾列的 `+` 新增資料夾；雙擊資料夾名稱可改名；資料夾右側圖示可刪除（`General` 不可刪除，刪除資料夾時其內容一併移除）
+- VS Code Marketplace: search for `PromptDeck` or [open the extension page](https://marketplace.visualstudio.com/items?itemName=a19901201.promptdeck)
+- Open VSX: search for `PromptDeck` or [open the extension page](https://open-vsx.org/extension/a19901201/promptdeck)
+- Command line:
+  - VS Code: `code --install-extension a19901201.promptdeck`
+  - VSCodium: `codium --install-extension a19901201.promptdeck`
+  - code-server: `code-server --install-extension a19901201.promptdeck`
+- Offline: download the `.vsix` from [Releases](https://github.com/a19901201/PromptDeck/releases), then run `code --install-extension promptdeck-<version>.vsix`
 
-## 設定
+After installation, a PromptDeck icon appears in the activity bar. If you cannot see it, check **View → Appearance → Activity Bar**.
 
-- `promptdeck.fontSize`：卡片文字大小，單位 px，預設 `13`，可設定範圍 `11`–`24`
-- `promptdeck.autoMarkUsedOnCopy`：複製後是否自動標記為已使用，預設 `true`
 
-兩項設定即時生效，不需重載視窗。
+## Supported editors
 
-## 資料儲存與隱私
+PromptDeck only uses the standard VS Code Extension API (Webview View, configuration, clipboard, and the extension context), with no native modules and no platform-specific code. Any editor that implements the VS Code extension surface can run it with identical behaviour.
 
-- 提示詞與資料夾結構以單一 JSON 物件存放於擴充功能的 `globalState`（VS Code 的全域儲存），因此跨工作區共用
-- 不讀取工作區檔案、不修改使用者程式碼、不發送任何網路請求、不收集遙測
-- 解除安裝擴充功能後，該筆全域資料可能由 VS Code 保留或清除，取決於 VS Code 的清理行為；重要內容請自行備份
-- Webview 套用嚴格 CSP，使用者輸入一律以純文字節點渲染，不解析 HTML，避免在 Webview 內執行任意程式碼
+- Editors that use the Microsoft Marketplace: VS Code, VS Code for the Web, GitHub Codespaces
+- Editors that resolve extensions from Open VSX by default: VSCodium, code-server, openvscode-server, Gitpod, Eclipse Theia, Cursor, Windsurf, Coder
+- Minimum requirement: `engines.vscode` is `^1.85.0`, i.e. VS Code-family editors from November 2023 onwards
 
-## 開發
+If your editor has no marketplace or the marketplace does not carry PromptDeck, install the `.vsix` manually; behaviour is the same.
 
-需求環境：
+## Usage
 
-- Node.js 22 以上（打包工具 `@vscode/vsce` 的最低需求）
-- VS Code 1.85 以上
+- **Add a prompt**: type in the composer at the bottom, then press `Ctrl+Enter`/`Cmd+Enter` or click Add
+- **Copy a prompt**: click Copy on the card. The text goes to the clipboard and nothing else changes
+- **Mark as used**: click the Used action; used cards sink to the bottom. Click again to unmark
+- **Edit a prompt**: double-click the card text, then save with `Ctrl+Enter`/`Cmd+Enter` or by clicking away
+- **Delete a prompt**: click Delete once to arm, then Confirm
+- **Reorder prompts**: drag a card to the target position
+- **Folder actions**: click `+` to create a folder, double-click a folder tab to rename it, click `×` to delete it (`General` cannot be deleted, and deleting a folder removes its prompts)
+- **Settings**: click the gear in the sidebar title bar (or run `PromptDeck: Open Settings`) for language, text size, and storage location
+
+## Settings
+
+- `promptdeck.fontSize`: card text size in px, default `13`, range `11`–`24`
+- `promptdeck.language`: interface language, one of `auto`, `en`, `zh-TW`, `zh-CN`, `ja`; default `auto` follows the VS Code display language
+- `promptdeck.storagePath`: folder or `.json` file used for storage. Empty means the platform default. `~` is expanded to your home directory
+
+Changing this setting switches PromptDeck to that file immediately; existing prompts are not copied over automatically.
+
+All three apply immediately; no window reload is needed. The first two can also be changed on the settings page.
+
+## Data storage and privacy
+
+- Prompts and folders are stored as a single JSON file (`prompts.json`), shared by every workspace:
+  - Windows: `%APPDATA%\Code\User\globalStorage\a19901201.promptdeck\prompts.json`
+  - macOS: `~/Library/Application Support/Code/User/globalStorage/a19901201.promptdeck/prompts.json`
+  - Linux: `~/.config/Code/User/globalStorage/a19901201.promptdeck/prompts.json`
+- The path above is what VS Code reports through `globalStorageUri`, so it follows the same per-platform rules VS Code itself uses. In a Remote-SSH, Dev Container, WSL, or Codespaces session the file lives on the remote side, not on your local machine
+- Set `promptdeck.storagePath` to move the file somewhere you control, such as a synced folder
+- A damaged file is backed up next to the original as `prompts.json.<timestamp>.bak` before PromptDeck rebuilds an empty one
+- Existing data written by 0.1.0 is migrated into the JSON file automatically the first time 0.1.1 starts
+- PromptDeck never reads workspace files, never modifies your code, never sends network requests, and never collects telemetry
+- The webview enforces a strict CSP and renders all user input as text nodes, never as HTML
+
+
+## Development
+
+Requirements:
+
+- Node.js 22 or newer (minimum for `@vscode/vsce`)
+- VS Code 1.85 or newer
 - npm
-
-流程：
 
 ```bash
 npm install
 npm run compile
 ```
 
-開發時按 `F5` 啟動 Extension Development Host 進行除錯；`npm run watch` 可在修改後自動重新編譯。
+Press `F5` to launch the Extension Development Host. `npm run watch` recompiles on save.
 
-專案結構：
+Project layout:
 
-- `src/extension.ts`：啟用入口，註冊 Webview View 與設定變更監聽
-- `src/storageManager.ts`：`globalState` 讀寫與資料模型（資料夾、提示詞、排序、已使用狀態）
-- `src/promptViewProvider.ts`：Webview View 的 HTML、訊息協定與剪貼簿操作
-- `media/main.js`：Webview 前端邏輯，原生 DOM，無框架
-- `media/main.css`：介面樣式，全部使用 VS Code 主題變數
-- `resources/icon.svg`：活動列圖示
-- `resources/logo.png`：Marketplace 清單圖示（128×128）
-- `scripts/make-logo.ps1`：以 .NET 繪製並重新產生 `resources/logo.png`，不納入發佈打包
-- `assets/`：截圖與示範素材，不納入發佈打包
+- `src/extension.ts`: activation entry point; registers the webview view, the settings command, and configuration listeners
+- `src/storageManager.ts`: JSON file storage, data model, path resolution, and migration from the old `globalState` keys
+- `src/promptViewProvider.ts`: sidebar HTML, message protocol, and clipboard handling
+- `src/settingsPanel.ts`: settings webview (language, text size, storage path)
+- `src/i18n.ts`: string catalogues for English, Traditional Chinese, Simplified Chinese, and Japanese
+- `media/main.js`: sidebar front-end logic, plain DOM, no framework
+- `media/main.css`: sidebar styles, all from VS Code theme variables
+- `media/settings.js`, `media/settings.css`: settings page front-end
+- `resources/icon.svg`: activity bar icon
+- `resources/logo.png`: marketplace listing icon (128×128)
+- `scripts/make-logo.ps1`: regenerates `resources/logo.png` with .NET; excluded from the package
+- `assets/`: screenshots and demo material; excluded from the package
 
-## 打包與發佈
+## Packaging and publishing
 
-本機打包：
+Build a `.vsix` locally:
 
 ```bash
 npm run package
 ```
 
-產出的 `.vsix` 可直接安裝或上傳。正式發佈由 GitHub Actions 於 `release` 分支收到來自 `main` 的同步 PR 合併後執行（`main` 本身不發布，避免一般合併就上架）：
+Publishing is automated: GitHub Actions publishes when the `release` branch receives a sync PR from `main` (merging into `main` alone never publishes).
 
-1. `npm ci` 安裝依賴，`npm run compile` 編譯
-2. 版本守門：比對 Marketplace 上的最新版本，版本未 bump 時整段跳過
-3. `npx @vscode/vsce package` 產生 `promptdeck.vsix`
-4. 以 `npx @vscode/vsce publish --oidc` 發佈至 VS Code Marketplace，採 Trusted Publishing（GitHub Actions OIDC），流程不需保存 Personal Access Token
-5. 以 `npx ovsx publish` 發佈至 Open VSX，權杖來自 GitHub Actions Secret `OVSX_PAT`；未設定時僅跳過這一步
-6. 建立 `v<version>` 標籤與 GitHub Release，並附掛 `.vsix`
+1. `npm ci` and `npm run compile`
+2. Version gate: compare against the latest published version; skip everything when the version was not bumped
+3. `npx @vscode/vsce package` produces `promptdeck.vsix`
+4. `npx @vscode/vsce publish --oidc` publishes to the VS Code Marketplace through Trusted Publishing (GitHub Actions OIDC), so no Personal Access Token has to be stored
+5. `npx ovsx publish` publishes to Open VSX using the `OVSX_PAT` repository secret; the step is skipped when the secret is absent
+6. A `v<version>` tag and GitHub Release are created with the `.vsix` attached
 
-發佈前請確認 `package.json` 的 `version`、`publisher`、`repository` 與實際狀況一致。Marketplace 不接受重複版本，要發新版必須在 PR 中 bump `version`。
+Before publishing, make sure `version`, `publisher`, and `repository` in `package.json` match reality. Marketplaces reject duplicate versions, so every release needs a version bump in its PR.
 
-## 授權
+## FAQ
 
-MIT License，詳見 [LICENSE](https://github.com/a19901201/PromptDeck/blob/main/LICENSE)。
+- **Do prompts follow the project?** No. They are stored once in a global JSON file that every workspace shares.
+- **Does it need a network, an account, or an API key?** No. It is fully offline, with no requests, no uploads, and no telemetry.
+- **Can I use it as a prompt library or prompt manager?** Yes. Each card is a reusable prompt template: recurring questions, project context, debugging instructions, review checklists.
+- **How is this different from code snippets?** Snippets insert code at the cursor. PromptDeck copies a whole prompt to the system clipboard so you can paste it into ChatGPT, Claude, Gemini, Copilot Chat, or any other AI tool.
+- **How do I move prompts to another machine?** Point `promptdeck.storagePath` at a synced folder (OneDrive, Dropbox, a git repo, a network share), or copy `prompts.json` manually.
+- **Where did my 0.1.0 prompts go?** They were migrated into `prompts.json` on first start; the old entries remain in VS Code's global state as a passive backup.
+- **Which editors are supported?** See "Supported editors" above.
+- **Which languages does the UI support?** English, Traditional Chinese, Simplified Chinese, and Japanese; the default follows the VS Code display language.
 
+MIT License, see [LICENSE](https://github.com/a19901201/PromptDeck/blob/main/LICENSE).

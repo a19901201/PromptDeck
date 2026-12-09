@@ -11,3 +11,6 @@ scripts/**
 package-lock.json
 *.log
 **/*.ts
+README.zh-TW.md
+README.zh-CN.md
+*.vsix
