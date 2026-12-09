@@ -1,5 +1,6 @@
 .vscode/**
 .github/**
+.cline-bg/**
 src/**
 node_modules/**
 out/**/*.map

@@ -4,6 +4,15 @@
   box-sizing: border-box;
 }
 
+:root {
+  --pd-radius-sm: 6px;
+  --pd-radius: 8px;
+  --pd-radius-pill: 999px;
+  --pd-surface: var(--vscode-editorWidget-background, rgba(128, 128, 128, 0.07));
+  --pd-border: var(--vscode-panel-border, rgba(128, 128, 128, 0.28));
+  --pd-hover: var(--vscode-toolbar-hoverBackground, rgba(128, 128, 128, 0.16));
+}
+
 html,
 body {
   height: 100%;
@@ -18,6 +27,7 @@ body {
   background: var(--vscode-sideBar-background, var(--vscode-editor-background));
   font-family: var(--vscode-font-family);
   font-size: 12px;
+  -webkit-font-smoothing: antialiased;
 }
 
 button,
@@ -30,98 +40,152 @@ button:focus-visible,
 textarea:focus-visible,
 input:focus-visible {
   outline: 1px solid var(--vscode-focusBorder);
-  outline-offset: -1px;
+  outline-offset: 1px;
 }
+
+svg {
+  display: block;
+  flex: 0 0 auto;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: var(--pd-radius-pill);
+  background: var(--vscode-scrollbarSlider-background, rgba(128, 128, 128, 0.4));
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--vscode-scrollbarSlider-hoverBackground, rgba(128, 128, 128, 0.55));
+}
+
 
 /* ---------- toolbar ---------- */
 
 .toolbar {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 6px 8px;
-  border-bottom: 1px solid var(--vscode-panel-border, transparent);
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--pd-border);
+  background: var(--vscode-sideBarSectionHeader-background, transparent);
 }
 
 .folder-bar {
   display: flex;
   flex: 1;
+  align-items: center;
   gap: 4px;
+  min-width: 0;
+  padding-bottom: 1px;
   overflow-x: auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+}
+
+.folder-bar::-webkit-scrollbar {
+  height: 0;
 }
 
 .folder-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   flex: 0 0 auto;
-  max-width: 140px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  padding: 2px 8px;
+  max-width: 150px;
+  padding: 3px 9px;
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: var(--pd-radius-pill);
   background: transparent;
   color: var(--vscode-foreground);
   font-size: 11px;
-  opacity: 0.75;
+  line-height: 16px;
+  opacity: 0.68;
   cursor: pointer;
+  transition: opacity 0.14s ease, background 0.14s ease, border-color 0.14s ease,
+    color 0.14s ease;
+}
+
+.folder-tab > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .folder-tab:hover {
   opacity: 1;
-  background: var(--vscode-toolbar-hoverBackground, rgba(128, 128, 128, 0.15));
+  background: var(--pd-hover);
 }
 
 .folder-tab.active {
   opacity: 1;
   border-color: var(--vscode-focusBorder);
-  background: var(--vscode-list-activeSelectionBackground);
-  color: var(--vscode-list-activeSelectionForeground);
+  background: var(--vscode-list-activeSelectionBackground, var(--pd-hover));
+  color: var(--vscode-list-activeSelectionForeground, var(--vscode-foreground));
+  font-weight: 600;
+}
+
+.folder-tab.active::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .folder-tab.drop-target {
   border-color: var(--vscode-focusBorder);
   border-style: dashed;
+  background: var(--pd-hover);
+  opacity: 1;
+}
+
+.folder-tab .action {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border-radius: 50%;
 }
 
 .folder-rename {
+  flex: 0 0 auto;
   width: 110px;
-  padding: 1px 4px;
+  padding: 2px 7px;
   border: 1px solid var(--vscode-focusBorder);
-  border-radius: 3px;
+  border-radius: var(--pd-radius-pill);
   background: var(--vscode-input-background);
   color: var(--vscode-input-foreground);
   font-size: 11px;
+  outline: none;
 }
 
 .toolbar-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: 0 0 auto;
-  padding: 2px 8px;
+  gap: 5px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
   border: none;
-  border-radius: 4px;
-  background: var(--vscode-button-secondaryBackground, rgba(128, 128, 128, 0.2));
-  color: var(--vscode-button-secondaryForeground, var(--vscode-foreground));
+  border-radius: var(--pd-radius-sm);
+  background: transparent;
+  color: var(--vscode-icon-foreground, var(--vscode-foreground));
   font-size: 11px;
   cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, transform 0.1s ease;
 }
 
 .toolbar-button:hover {
-  background: var(--vscode-button-secondaryHoverBackground, rgba(128, 128, 128, 0.3));
+  background: var(--pd-hover);
+  color: var(--vscode-foreground);
 }
 
-.toolbar-button.primary {
-  background: var(--vscode-button-background);
-  color: var(--vscode-button-foreground);
-}
-
-.toolbar-button.primary:hover {
-  background: var(--vscode-button-hoverBackground);
-}
-
-.toolbar-button.icon {
-  padding: 2px 6px;
-  font-size: 13px;
-  line-height: 1;
+.toolbar-button:active {
+  transform: scale(0.94);
 }
 
 /* ---------- prompt list ---------- */
@@ -130,56 +194,97 @@ input:focus-visible {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 6px 8px;
+  gap: 8px;
+  padding: 10px;
   overflow-y: auto;
 }
 
 .card {
-  border: 1px solid var(--vscode-panel-border, rgba(128, 128, 128, 0.35));
-  border-radius: 4px;
-  background: var(--vscode-editorWidget-background, transparent);
-  transition: border-color 0.1s ease;
+  position: relative;
+  border: 1px solid var(--pd-border);
+  border-left: 3px solid transparent;
+  border-radius: var(--pd-radius);
+  background: var(--pd-surface);
+  transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease,
+    opacity 0.14s ease;
 }
 
 .card:hover {
   border-color: var(--vscode-focusBorder);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
 }
 
 .card.dragging {
   opacity: 0.45;
 }
 
-.card.drop-before {
-  box-shadow: inset 0 2px 0 0 var(--vscode-focusBorder);
+.card.drop-before::before,
+.card.drop-after::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  height: 3px;
+  border-radius: var(--pd-radius-pill);
+  background: var(--vscode-focusBorder);
 }
 
-.card.drop-after {
-  box-shadow: inset 0 -2px 0 0 var(--vscode-focusBorder);
+.card.drop-before::before {
+  top: -6px;
+}
+
+.card.drop-after::after {
+  bottom: -6px;
+}
+
+.card.used {
+  border-left-color: var(--vscode-textLink-foreground);
+  background: var(--vscode-editorWidget-background, rgba(128, 128, 128, 0.04));
+}
+
+.card-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 8px 10px 0;
+  padding: 1px 8px;
+  border-radius: var(--pd-radius-pill);
+  background: var(--vscode-badge-background, rgba(128, 128, 128, 0.24));
+  color: var(--vscode-badge-foreground, var(--vscode-foreground));
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  line-height: 16px;
+}
+
+.card-badge::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--vscode-textLink-foreground);
 }
 
 .card-text {
   margin: 0;
-  padding: 6px 8px;
+  padding: 8px 10px 6px;
   font-size: var(--promptdeck-font-size, 13px);
-  line-height: 1.45;
+  line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   cursor: pointer;
 }
 
 .card.used .card-text {
-  opacity: 0.5;
-  text-decoration: line-through;
+  opacity: 0.62;
 }
 
 .card-actions {
   display: flex;
   justify-content: flex-end;
   gap: 2px;
-  padding: 0 4px 4px;
+  padding: 0 6px 6px;
   opacity: 0;
-  transition: opacity 0.1s ease;
+  transition: opacity 0.14s ease;
 }
 
 .card:hover .card-actions,
@@ -188,23 +293,40 @@ input:focus-visible {
 }
 
 .action {
-  padding: 1px 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
   border: none;
-  border-radius: 3px;
+  border-radius: var(--pd-radius-sm);
   background: transparent;
   color: var(--vscode-descriptionForeground);
-  font-size: 10px;
-  letter-spacing: 0.02em;
   cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease, transform 0.1s ease;
 }
 
 .action:hover {
-  background: var(--vscode-toolbar-hoverBackground, rgba(128, 128, 128, 0.15));
+  background: var(--pd-hover);
   color: var(--vscode-foreground);
+}
+
+.action:active {
+  transform: scale(0.92);
 }
 
 .action.active {
   color: var(--vscode-textLink-foreground);
+}
+
+.action.copied {
+  color: var(--vscode-testing-iconPassed, var(--vscode-charts-green, #3fb950));
+}
+
+.action.confirming {
+  color: var(--vscode-errorForeground);
+  background: var(--vscode-inputValidation-errorBackground, rgba(255, 80, 80, 0.16));
 }
 
 .action.danger:hover {
@@ -213,57 +335,113 @@ input:focus-visible {
 
 .editor {
   display: block;
-  width: calc(100% - 16px);
-  margin: 6px 8px;
-  padding: 4px 6px;
+  width: calc(100% - 20px);
+  margin: 8px 10px;
+  padding: 7px 9px;
   border: 1px solid var(--vscode-focusBorder);
-  border-radius: 3px;
+  border-radius: var(--pd-radius-sm);
   background: var(--vscode-input-background);
   color: var(--vscode-input-foreground);
   font-size: var(--promptdeck-font-size, 13px);
-  line-height: 1.45;
+  line-height: 1.5;
   resize: none;
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--vscode-focusBorder);
 }
 
 .empty {
-  padding: 20px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 16px;
   color: var(--vscode-descriptionForeground);
   font-size: 11px;
   line-height: 1.7;
   text-align: center;
 }
 
+.empty svg {
+  opacity: 0.45;
+}
+
+.empty-text {
+  max-width: 240px;
+}
+
 /* ---------- composer ---------- */
 
 .composer {
   display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 10px 10px;
+  border-top: 1px solid var(--pd-border);
+}
+
+.composer-row {
+  display: flex;
   align-items: flex-end;
-  gap: 4px;
-  padding: 6px 8px;
-  border-top: 1px solid var(--vscode-panel-border, transparent);
+  gap: 6px;
 }
 
 .composer textarea {
   flex: 1;
-  min-height: 48px;
+  min-width: 0;
+  min-height: 50px;
   max-height: 200px;
-  padding: 4px 6px;
-  border: 1px solid var(--vscode-input-border, transparent);
-  border-radius: 4px;
+  padding: 7px 9px;
+  border: 1px solid var(--vscode-input-border, var(--pd-border));
+  border-radius: var(--pd-radius);
   background: var(--vscode-input-background);
   color: var(--vscode-input-foreground);
   font-size: 12px;
-  line-height: 1.45;
+  line-height: 1.5;
   resize: none;
   overflow-y: auto;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
 }
 
 .composer textarea:focus {
   border-color: var(--vscode-focusBorder);
+  box-shadow: inset 0 0 0 1px var(--vscode-focusBorder);
   outline: none;
 }
 
 .composer textarea::placeholder {
   color: var(--vscode-input-placeholderForeground);
+}
+
+.composer-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: var(--pd-radius);
+  background: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+  cursor: pointer;
+  transition: background 0.14s ease, transform 0.1s ease;
+}
+
+.composer-send:hover {
+  background: var(--vscode-button-hoverBackground);
+}
+
+.composer-send:active {
+  transform: scale(0.94);
+}
+
+.composer-hint {
+  margin: 0;
+  padding-left: 2px;
+  color: var(--vscode-descriptionForeground);
+  font-size: 10px;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
 }
 
