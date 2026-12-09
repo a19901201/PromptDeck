@@ -59,17 +59,82 @@
     vscode.postMessage(message);
   }
 
-  function actionButton(label, title, onClick) {
+  /* ---------- icons ---------- */
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  // 圖示一律以內嵌 SVG 繪製：CSP 只允許本機 media 資源，不得引入外部字型或 CDN。
+  const ICONS = {
+    copy: [
+      'M5.5 5.5h7a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z',
+      'M3.5 10.5h-1a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v1'
+    ],
+    check: ['M3 8.4 6.3 11.7 13 5'],
+    'check-circle': ['M8 2a6 6 0 1 0 0 12A6 6 0 1 0 8 2', 'M5.4 8.3 7.2 10.1 10.7 6.5'],
+    trash: [
+      'M2.5 4.5h11',
+      'M5.7 4.5V3.3a1 1 0 0 1 1-1h2.6a1 1 0 0 1 1 1v1.2',
+      'M4.2 4.5l.6 8.2a1.1 1.1 0 0 0 1.1 1h4.2a1.1 1.1 0 0 0 1.1-1l.6-8.2',
+      'M6.6 7.2v4',
+      'M9.4 7.2v4'
+    ],
+    empty: {
+      viewBox: '0 0 48 48',
+      strokeWidth: 2.4,
+      paths: ['M24 8 8 16l16 8 16-8z', 'M8 24l16 8 16-8', 'M8 32l16 8 16-8']
+    }
+  };
+
+  function createIcon(name, size) {
+    const definition = ICONS[name] || ICONS.copy;
+    const paths = Array.isArray(definition) ? definition : definition.paths;
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', Array.isArray(definition) ? '0 0 16 16' : definition.viewBox);
+    svg.setAttribute('width', String(size || 14));
+    svg.setAttribute('height', String(size || 14));
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', String(Array.isArray(definition) ? 1.5 : definition.strokeWidth));
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    paths.forEach(function (d) {
+      const path = document.createElementNS(SVG_NS, 'path');
+      path.setAttribute('d', d);
+      svg.appendChild(path);
+    });
+    return svg;
+  }
+
+  function iconButton(icon, label, title, onClick) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'action';
-    button.textContent = label;
+    button.appendChild(createIcon(icon, 14));
     button.title = title;
+    button.setAttribute('aria-label', label);
     button.addEventListener('click', function (event) {
       event.stopPropagation();
       onClick();
     });
     return button;
+  }
+
+  /** 複製後在按鈕上短暫顯示勾選；純前端回饋，不新增訊息型別。 */
+  function flashCopied(button) {
+    if (button.classList.contains('copied')) {
+      return;
+    }
+    button.classList.add('copied');
+    button.replaceChild(createIcon('check', 14), button.firstChild);
+    window.setTimeout(function () {
+      if (!button.isConnected) {
+        return;
+      }
+      button.classList.remove('copied');
+      button.replaceChild(createIcon('copy', 14), button.firstChild);
+    }, 1200);
   }
 
   function activeFolder() {
@@ -165,16 +230,15 @@
     });
 
     if (folder.id !== DEFAULT_FOLDER_ID) {
-      const remove = document.createElement('button');
-      remove.type = 'button';
-      remove.className = 'action danger';
-      remove.textContent = '\u00d7';
-      remove.title = t('deleteFolderTitle');
-      remove.setAttribute('aria-label', tf('deleteFolderAria', { name: folder.name }));
-      remove.addEventListener('click', function (event) {
-        event.stopPropagation();
-        post({ type: 'deleteFolder', id: folder.id });
-      });
+      const remove = iconButton(
+        'trash',
+        tf('deleteFolderAria', { name: folder.name }),
+        t('deleteFolderTitle'),
+        function () {
+          post({ type: 'deleteFolder', id: folder.id });
+        }
+      );
+      remove.classList.add('danger');
       tab.appendChild(remove);
     }
 
@@ -270,7 +334,11 @@
     if (prompts.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'empty';
-      empty.textContent = t('empty');
+      empty.appendChild(createIcon('empty', 40));
+      const hint = document.createElement('span');
+      hint.className = 'empty-text';
+      hint.textContent = t('empty');
+      empty.appendChild(hint);
       list.appendChild(empty);
       return;
     }
@@ -305,6 +373,13 @@
       return card;
     }
 
+    if (prompt.used) {
+      const badge = document.createElement('span');
+      badge.className = 'card-badge';
+      badge.textContent = t('used');
+      card.appendChild(badge);
+    }
+
     const text = document.createElement('p');
     text.className = 'card-text';
     text.textContent = prompt.text;
@@ -318,19 +393,16 @@
     const actions = document.createElement('div');
     actions.className = 'card-actions';
 
-    actions.appendChild(
-      actionButton(t('copy'), t('copyTitle'), function () {
-        post({ type: 'copyPrompt', id: prompt.id });
-      })
-    );
+    const copyButton = iconButton('copy', t('copyTitle'), t('copyTitle'), function () {
+      post({ type: 'copyPrompt', id: prompt.id });
+      flashCopied(copyButton);
+    });
+    actions.appendChild(copyButton);
 
-    const usedButton = actionButton(
-      t('used'),
-      prompt.used ? t('markUnusedTitle') : t('markUsedTitle'),
-      function () {
-        post({ type: 'toggleUsed', id: prompt.id });
-      }
-    );
+    const usedTitle = prompt.used ? t('markUnusedTitle') : t('markUsedTitle');
+    const usedButton = iconButton('check-circle', usedTitle, usedTitle, function () {
+      post({ type: 'toggleUsed', id: prompt.id });
+    });
     if (prompt.used) {
       usedButton.classList.add('active');
       usedButton.setAttribute('aria-pressed', 'true');
@@ -340,24 +412,24 @@
     actions.appendChild(usedButton);
 
     const confirming = pendingDeleteId === prompt.id;
-    const deleteButton = actionButton(
-      confirming ? t('confirm') : t('delete'),
-      confirming ? t('confirmDeleteTitle') : t('deletePromptTitle'),
-      function () {
-        if (pendingDeleteId === prompt.id) {
-          clearPendingDelete();
-          post({ type: 'deletePrompt', id: prompt.id });
-          return;
-        }
-        pendingDeleteId = prompt.id;
-        renderList();
-        pendingDeleteTimer = window.setTimeout(function () {
-          clearPendingDelete();
-          renderList();
-        }, 3000);
+    const deleteTitle = confirming ? t('confirmDeleteTitle') : t('deletePromptTitle');
+    const deleteButton = iconButton(confirming ? 'check' : 'trash', deleteTitle, deleteTitle, function () {
+      if (pendingDeleteId === prompt.id) {
+        clearPendingDelete();
+        post({ type: 'deletePrompt', id: prompt.id });
+        return;
       }
-    );
+      pendingDeleteId = prompt.id;
+      renderList();
+      pendingDeleteTimer = window.setTimeout(function () {
+        clearPendingDelete();
+        renderList();
+      }, 3000);
+    });
     deleteButton.classList.add('danger');
+    if (confirming) {
+      deleteButton.classList.add('confirming');
+    }
     actions.appendChild(deleteButton);
 
     card.appendChild(actions);

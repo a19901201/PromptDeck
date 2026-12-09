@@ -20,10 +20,10 @@ Half-formed prompts, debugging phrasings, and the project context you paste into
 
 - **Shared across projects**: every prompt is stored once, globally, so you see the same list in every workspace and remote folder
 - **Folders**: a built-in `General` folder that cannot be deleted, plus your own folders with rename and delete
-- **Fast entry**: type in the composer and press `Ctrl+Enter` (`Cmd+Enter` on macOS), or click Add; line breaks are preserved exactly
+- **Fast entry**: type in the composer and press `Ctrl+Enter` (`Cmd+Enter` on macOS), or click the send arrow; line breaks are preserved exactly
 - **Drag to reorder**: rearrange cards inside a folder, or drag a card onto a folder tab to move it
 - **Copy without side effects**: copying writes to the clipboard only. Marking a card as used is a separate, explicit action, so you can copy as many times as you like without the card greying out
-- **Used markers**: used cards turn semi-transparent, get a strikethrough, and sink to the bottom of the folder; click again to restore
+- **Used markers**: used cards sink to the bottom of the folder, drop to a muted tone, and carry an accent bar plus a Used badge; click again to restore
 - **Inline editing**: double-click a card to edit; `Ctrl+Enter`/`Cmd+Enter` or clicking away saves, `Esc` cancels
 - **Four interface languages**: English, Traditional Chinese, Simplified Chinese, and Japanese. Follow the VS Code display language automatically or pin one on the settings page
 - **Configurable storage location**: use the platform default, or point PromptDeck at any folder or `.json` file you like
@@ -54,13 +54,13 @@ If your editor has no marketplace or the marketplace does not carry PromptDeck, 
 
 ## Usage
 
-- **Add a prompt**: type in the composer at the bottom, then press `Ctrl+Enter`/`Cmd+Enter` or click Add
-- **Copy a prompt**: click Copy on the card. The text goes to the clipboard and nothing else changes
-- **Mark as used**: click the Used action; used cards sink to the bottom. Click again to unmark
+- **Add a prompt**: type in the composer at the bottom, then press `Ctrl+Enter`/`Cmd+Enter` or click the send arrow
+- **Copy a prompt**: click the copy icon on the card. The text goes to the clipboard and nothing else changes
+- **Mark as used**: click the circle-check icon; used cards sink to the bottom. Click again to unmark
 - **Edit a prompt**: double-click the card text, then save with `Ctrl+Enter`/`Cmd+Enter` or by clicking away
-- **Delete a prompt**: click Delete once to arm, then Confirm
+- **Delete a prompt**: click the trash icon once to arm, then click the check icon to confirm
 - **Reorder prompts**: drag a card to the target position
-- **Folder actions**: click `+` to create a folder, double-click a folder tab to rename it, click `×` to delete it (`General` cannot be deleted, and deleting a folder removes its prompts)
+- **Folder actions**: click the new-folder icon to create a folder, double-click a folder tab to rename it, click the trash icon on the tab to delete it (`General` cannot be deleted, and deleting a folder removes its prompts)
 - **Settings**: click the gear in the sidebar title bar (or run `PromptDeck: Open Settings`) for language, text size, and storage location
 
 ## Settings

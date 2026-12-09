@@ -195,34 +195,52 @@ export class SettingsPanel {
   <title>${strings.settingsTitle}</title>
 </head>
 <body>
-  <h1>${strings.settingsTitle}</h1>
-  <p class="intro">${strings.settingsIntro}</p>
+  <header class="page-head">
+    <span class="brand-mark">${svgIcon(SLIDERS_ICON, 20)}</span>
+    <div>
+      <h1>${strings.settingsTitle}</h1>
+      <p class="intro">${strings.settingsIntro}</p>
+    </div>
+  </header>
 
-  <section>
-    <h2>${strings.languageSection}</h2>
+  <section class="card">
+    <div class="card-head">
+      <span class="card-icon">${svgIcon(GLOBE_ICON, 15)}</span>
+      <h2>${strings.languageSection}</h2>
+    </div>
     <div class="row">
       <label for="language">${strings.languageLabel}</label>
-      <select id="language">
-        <option value="auto">${strings.languageAuto}</option>
-        <option value="en">English</option>
-        <option value="zh-TW">繁體中文</option>
-        <option value="zh-CN">简体中文</option>
-        <option value="ja">日本語</option>
-      </select>
+      <div class="control">
+        <select id="language">
+          <option value="auto">${strings.languageAuto}</option>
+          <option value="en">English</option>
+          <option value="zh-TW">繁體中文</option>
+          <option value="zh-CN">简体中文</option>
+          <option value="ja">日本語</option>
+        </select>
+      </div>
     </div>
   </section>
 
-  <section>
-    <h2>${strings.appearanceSection}</h2>
+  <section class="card">
+    <div class="card-head">
+      <span class="card-icon">${svgIcon(SUN_ICON, 15)}</span>
+      <h2>${strings.appearanceSection}</h2>
+    </div>
     <div class="row">
       <label for="fontSize">${strings.fontSizeLabel}</label>
-      <input id="fontSize" type="number" min="11" max="24" step="1" />
+      <div class="control">
+        <input id="fontSize" type="number" min="11" max="24" step="1" />
+      </div>
     </div>
     <p class="hint">${strings.fontSizeHint}</p>
   </section>
 
-  <section>
-    <h2>${strings.storageSection}</h2>
+  <section class="card">
+    <div class="card-head">
+      <span class="card-icon">${svgIcon(FOLDER_ICON, 15)}</span>
+      <h2>${strings.storageSection}</h2>
+    </div>
     <p class="hint">${strings.storageHint}</p>
     <div class="current">
       <span class="current-label">${strings.currentPathLabel}</span>
@@ -233,14 +251,14 @@ export class SettingsPanel {
       <label for="storagePath">${strings.customPathLabel}</label>
       <div class="path-input">
         <input id="storagePath" type="text" spellcheck="false" placeholder="${strings.customPathPlaceholder}" />
-        <button id="browse" type="button">${strings.browse}</button>
+        <button id="browse" class="ghost" type="button">${svgIcon(FOLDER_ICON, 14)}<span>${strings.browse}</span></button>
       </div>
     </div>
     <div class="buttons">
-      <button id="apply" class="primary" type="button">${strings.apply}</button>
+      <button id="apply" class="primary" type="button">${svgIcon(CHECK_ICON, 14)}<span>${strings.apply}</span></button>
       <button id="reset" type="button">${strings.reset}</button>
-      <button id="reveal" type="button">${strings.reveal}</button>
-      <span id="status" class="status" role="status"></span>
+      <button id="reveal" type="button">${svgIcon(EXTERNAL_ICON, 14)}<span>${strings.reveal}</span></button>
+      <span id="status" class="status" role="status" aria-live="polite"></span>
     </div>
   </section>
 
@@ -249,4 +267,53 @@ export class SettingsPanel {
 </html>`;
   }
 }
+
+/** 與側邊欄一致的內嵌 SVG 圖示，不依賴外部字型或 CDN。 */
+function svgIcon(paths: readonly string[], size: number): string {
+  const body = paths.map((d) => `<path d="${d}" />`).join('');
+  return `<svg viewBox="0 0 16 16" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`;
+}
+
+const SLIDERS_ICON = [
+  'M1.5 3.5h4.9',
+  'M9.1 3.5h5.4',
+  'M7.5 1.9a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2',
+  'M1.5 8h1.4',
+  'M5.6 8h8.9',
+  'M4 6.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2',
+  'M1.5 12.5h7.4',
+  'M11.6 12.5h2.9',
+  'M10 10.9a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2'
+];
+
+const GLOBE_ICON = [
+  'M8 2a6 6 0 1 0 0 12A6 6 0 1 0 8 2',
+  'M2 8h12',
+  'M8 2c1.8 1.6 2.8 3.6 2.8 6s-1 4.4-2.8 6',
+  'M8 2C6.2 3.6 5.2 5.6 5.2 8s1 4.4 2.8 6'
+];
+
+const SUN_ICON = [
+  'M8 5a3 3 0 1 0 0 6 3 3 0 1 0 0-6',
+  'M8 1.5v1.6',
+  'M8 12.9v1.6',
+  'M1.5 8h1.6',
+  'M12.9 8h1.6',
+  'M3.4 3.4l1.1 1.1',
+  'M11.5 11.5l1.1 1.1',
+  'M12.6 3.4l-1.1 1.1',
+  'M4.5 11.5l-1.1 1.1'
+];
+
+const FOLDER_ICON = [
+  'M1.5 5.5a1.5 1.5 0 0 1 1.5-1.5h2.7l1.6 2h5.7a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H3a1.5 1.5 0 0 1-1.5-1.5z'
+];
+
+const CHECK_ICON = ['M3 8.4 6.3 11.7 13 5'];
+
+const EXTERNAL_ICON = [
+  'M6.5 3.5h-3a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3',
+  'M9 2.5h4.5V7',
+  'M13.2 2.8 8 8'
+];
 
