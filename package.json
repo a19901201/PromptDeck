@@ -78,12 +78,49 @@
           "maximum": 24,
           "description": "Card text size in pixels. 卡片文字大小（px）。"
         },
-        "promptdeck.autoMarkUsedOnCopy": {
-          "type": "boolean",
-          "default": true,
-          "description": "Mark a prompt as used right after it is copied. 複製後自動標記為已使用。"
+        "promptdeck.language": {
+          "type": "string",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "en",
+            "zh-TW",
+            "zh-CN",
+            "ja"
+          ],
+          "enumDescriptions": [
+            "Follow the VS Code display language. 跟隨 VS Code 介面語言。",
+            "English",
+            "繁體中文",
+            "简体中文",
+            "日本語"
+          ],
+          "description": "PromptDeck interface language. PromptDeck 介面語言。"
+        },
+        "promptdeck.storagePath": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "description": "Folder or .json file used to store prompts. Leave empty to use the default location for your OS. 提示詞儲存的資料夾或 .json 檔案路徑，留空則使用各平台預設位置。"
         }
       }
+    },
+    "commands": [
+      {
+        "command": "promptdeck.openSettings",
+        "title": "Open Settings",
+        "category": "PromptDeck",
+        "icon": "$(gear)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "promptdeck.openSettings",
+          "when": "view == promptdeck.sidebar",
+          "group": "navigation"
+        }
+      ]
     }
   },
   "scripts": {
