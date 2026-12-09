@@ -1,5 +1,12 @@
 # PromptDeck
-A minimal prompt staging sidebar for VS Code and code-server: keep reusable AI prompts in one place, shared across every project. VS Code 與 code-server 的極簡 AI 提示詞暫存側邊欄，跨專案共用同一份提示詞，支援資料夾分類、拖曳排序與一鍵複製。
+
+[![VS Marketplace](https://img.shields.io/visual-studio-marketplace/v/a19901201.promptdeck?label=Marketplace&logo=visualstudiocode)](https://marketplace.visualstudio.com/items?itemName=a19901201.promptdeck)
+[![Installs](https://img.shields.io/visual-studio-marketplace/i/a19901201.promptdeck?label=installs)](https://marketplace.visualstudio.com/items?itemName=a19901201.promptdeck)
+[![License](https://img.shields.io/github/license/a19901201/PromptDeck)](https://github.com/a19901201/PromptDeck/blob/main/LICENSE)
+
+可重複使用的 AI 提示詞暫存側邊欄：一份清單、跨專案共用，支援資料夾分類、拖曳排序與一鍵複製。適用於 VS Code，以及在 Open VSX 生態下運作的 VS Code 相容編輯器（VSCodium、code-server、openvscode-server、Gitpod、Eclipse Theia、Cursor、Windsurf、Coder）。
+
+AI prompt staging sidebar for VS Code and other VS Code–compatible editors: keep reusable prompts in one sidebar view, shared across every project, with folders, drag-and-drop ordering, and one-click copy.
 
 ## 為什麼需要它
 
@@ -22,11 +29,25 @@ A minimal prompt staging sidebar for VS Code and code-server: keep reusable AI p
 
 ## 安裝
 
-- VS Code Marketplace：搜尋 `PromptDeck`，或從擴充功能頁面安裝
-- Open VSX（VSCodium、code-server 等）：於 Open VSX 搜尋 `PromptDeck`
-- 手動安裝：下載發佈頁提供的 `.vsix`，執行 `code --install-extension promptdeck-0.1.0.vsix`
+- VS Code Marketplace：搜尋 `PromptDeck`，或[直接開啟擴充功能頁面](https://marketplace.visualstudio.com/items?itemName=a19901201.promptdeck)
+- Open VSX：搜尋 `PromptDeck`，或[直接開啟擴充功能頁面](https://open-vsx.org/extension/a19901201/promptdeck)
+- 命令列安裝：
+  - VS Code：`code --install-extension a19901201.promptdeck`
+  - VSCodium：`codium --install-extension a19901201.promptdeck`
+  - code-server：`code-server --install-extension a19901201.promptdeck`
+- 離線安裝：從 [Releases](https://github.com/a19901201/PromptDeck/releases) 下載 `.vsix`，執行 `code --install-extension promptdeck-<version>.vsix`
 
 安裝後活動列會出現 PromptDeck 圖示，點擊即開啟側邊欄。若圖示被收合，可從「檢視 → 外觀 → 活動列」確認。
+
+## 支援的編輯器
+
+PromptDeck 只使用標準 VS Code Extension API（Webview View、`globalState`、剪貼簿與設定），沒有原生模組、沒有平台相依程式碼，因此凡支援 VS Code 擴充介面的編輯器都能執行，功能一致。
+
+- 連 Microsoft Marketplace 的環境：VS Code、VS Code Web、GitHub Codespaces
+- 預設從 Open VSX 取得擴充功能的環境：VSCodium、code-server、openvscode-server、Gitpod、Eclipse Theia、Cursor、Windsurf、Coder
+- 最低需求：`engines.vscode` 為 `^1.85.0`，即 2023 年 11 月之後的 VS Code 系編輯器版本
+
+若你的編輯器沒有內建商店，或商店未收錄此擴充功能，改以下載 `.vsix` 手動安裝，行為完全相同。
 
 ## 使用方式
 
@@ -100,7 +121,16 @@ npm run package
 
 發佈前請確認 `package.json` 的 `version`、`publisher`、`repository` 與實際狀況一致。Marketplace 不接受重複版本，要發新版必須在 PR 中 bump `version`。
 
-## 授權
+## 常見問題
+
+- 提示詞會跟著專案走嗎？不會。全部存在擴充功能的全域儲存，切換工作區或開啟遠端資料夾都共用同一份清單。
+- 需要網路、帳號或 API key 嗎？不需要。完全離線，不發送任何請求、不上傳內容、沒有遙測。
+- 可以當成 prompt library 或 prompt manager 用嗎？可以。每張卡片就是一個可重複使用的提示詞樣板，常用問法、專案背景說明、除錯指令、review 檢查清單都適合放進來。
+- 跟程式碼片段（snippets）有何不同？片段是插入到編輯器游標位置的程式碼；PromptDeck 是把整段提示詞複製到系統剪貼簿，再貼到 ChatGPT、Claude、Gemini、Copilot Chat 或任何 AI 工具。
+- 換電腦怎麼帶走？目前沒有雲端同步。全域資料的實際存放位置由編輯器決定，重要內容請自行備份。
+- 支援哪些編輯器？見上方「支援的編輯器」，涵蓋 VS Code、VSCodium、code-server、openvscode-server、Gitpod、Eclipse Theia、Cursor、Windsurf、Coder 等 VS Code 相容環境。
+- 介面語言？擴充功能本身沒有介面文字，只有輸入框、資料夾名稱與圖示按鈕，因此不需要額外語系包。
+
 
 MIT License，詳見 [LICENSE](https://github.com/a19901201/PromptDeck/blob/main/LICENSE)。
 

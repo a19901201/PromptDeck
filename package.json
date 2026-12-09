@@ -1,8 +1,8 @@
 {
   "name": "promptdeck",
   "displayName": "PromptDeck",
-  "description": "Cross-project AI prompt staging sidebar with folders, drag-and-drop ordering, and one-click copy.",
-  "version": "0.1.0",
+  "description": "Cross-project AI prompt staging sidebar with folders, drag-and-drop ordering, and one-click copy. Works in VS Code, VSCodium, code-server and other VS Code-compatible editors.",
+  "version": "0.1.1",
   "publisher": "a19901201",
   "license": "MIT",
   "icon": "resources/logo.png",
@@ -10,17 +10,34 @@
     "vscode": "^1.85.0"
   },
   "categories": [
-    "Other"
+    "Other",
+    "Machine Learning"
   ],
   "keywords": [
     "prompt",
+    "prompts",
+    "prompt-library",
+    "prompt-manager",
+    "prompt-templates",
     "ai",
-    "clipboard",
-    "snippets",
-    "sidebar",
-    "code-server",
+    "llm",
     "chatgpt",
-    "copilot"
+    "copilot",
+    "claude",
+    "gemini",
+    "snippets",
+    "clipboard",
+    "sidebar",
+    "productivity",
+    "developer-tools",
+    "vscode",
+    "vscode-extension",
+    "vscodium",
+    "code-server",
+    "gitpod",
+    "theia",
+    "cursor",
+    "windsurf"
   ],
   "repository": {
     "type": "git",
