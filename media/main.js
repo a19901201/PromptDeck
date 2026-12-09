@@ -10,8 +10,42 @@
   const composer = document.getElementById('composer');
   const addButton = document.getElementById('addButton');
   const addFolderButton = document.getElementById('addFolderButton');
+  const settingsButton = document.getElementById('settingsButton');
 
-  const state = { folders: [], prompts: [], fontSize: 13, autoMarkUsed: true };
+  // 後備文字：狀態訊息尚未抵達時仍可正常顯示（以英文為準）。
+  const DEFAULT_STRINGS = {
+    empty: 'No prompts yet. Type one below, then press Ctrl+Enter.',
+    editHint: 'Double-click to edit',
+    copy: 'Copy',
+    copyTitle: 'Copy to clipboard',
+    used: 'Used',
+    markUsedTitle: 'Mark as used',
+    markUnusedTitle: 'Mark as not used',
+    delete: 'Delete',
+    confirm: 'Confirm',
+    deletePromptTitle: 'Delete prompt',
+    confirmDeleteTitle: 'Click again to delete',
+    deleteFolderTitle: 'Delete folder',
+    deleteFolderAria: 'Delete folder {name}',
+    folderNamePlaceholder: 'Folder name',
+    newFolderLabel: 'New folder name',
+    settingsTitle: 'PromptDeck settings'
+  };
+
+  const state = { folders: [], prompts: [], fontSize: 13, language: 'en', strings: DEFAULT_STRINGS };
+
+  function t(key) {
+    if (state.strings && typeof state.strings[key] === 'string') {
+      return state.strings[key];
+    }
+    return DEFAULT_STRINGS[key] || key;
+  }
+
+  function tf(key, values) {
+    return t(key).replace(/\{(\w+)\}/g, function (match, name) {
+      return Object.prototype.hasOwnProperty.call(values, name) ? String(values[name]) : match;
+    });
+  }
 
   const saved = vscode.getState() || {};
   let activeFolderId = typeof saved.activeFolderId === 'string' ? saved.activeFolderId : null;
@@ -66,6 +100,7 @@
 
   function render() {
     document.documentElement.style.setProperty('--promptdeck-font-size', state.fontSize + 'px');
+    document.documentElement.lang = state.language;
     renderFolders();
     renderList();
   }
@@ -74,7 +109,8 @@
     state.folders = Array.isArray(next.folders) ? next.folders : [];
     state.prompts = Array.isArray(next.prompts) ? next.prompts : [];
     state.fontSize = typeof next.fontSize === 'number' ? next.fontSize : 13;
-    state.autoMarkUsed = next.autoMarkUsed !== false;
+    state.language = typeof next.language === 'string' ? next.language : 'en';
+    state.strings = next.strings && typeof next.strings === 'object' ? next.strings : DEFAULT_STRINGS;
 
     const exists = state.folders.some(function (folder) {
       return folder.id === activeFolderId;
@@ -133,8 +169,8 @@
       remove.type = 'button';
       remove.className = 'action danger';
       remove.textContent = '\u00d7';
-      remove.title = 'Delete folder';
-      remove.setAttribute('aria-label', 'Delete folder ' + folder.name);
+      remove.title = t('deleteFolderTitle');
+      remove.setAttribute('aria-label', tf('deleteFolderAria', { name: folder.name }));
       remove.addEventListener('click', function (event) {
         event.stopPropagation();
         post({ type: 'deleteFolder', id: folder.id });
@@ -234,7 +270,7 @@
     if (prompts.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'empty';
-      empty.textContent = 'No prompts yet. Type one below, then press Ctrl+Enter.';
+      empty.textContent = t('empty');
       list.appendChild(empty);
       return;
     }
@@ -272,7 +308,7 @@
     const text = document.createElement('p');
     text.className = 'card-text';
     text.textContent = prompt.text;
-    text.title = 'Double-click to edit';
+    text.title = t('editHint');
     text.addEventListener('dblclick', function () {
       editingId = prompt.id;
       renderList();
@@ -283,14 +319,14 @@
     actions.className = 'card-actions';
 
     actions.appendChild(
-      actionButton('Copy', 'Copy to clipboard', function () {
+      actionButton(t('copy'), t('copyTitle'), function () {
         post({ type: 'copyPrompt', id: prompt.id });
       })
     );
 
     const usedButton = actionButton(
-      'Used',
-      prompt.used ? 'Mark as not used' : 'Mark as used',
+      t('used'),
+      prompt.used ? t('markUnusedTitle') : t('markUsedTitle'),
       function () {
         post({ type: 'toggleUsed', id: prompt.id });
       }
@@ -305,8 +341,8 @@
 
     const confirming = pendingDeleteId === prompt.id;
     const deleteButton = actionButton(
-      confirming ? 'Confirm' : 'Delete',
-      confirming ? 'Click again to delete' : 'Delete prompt',
+      confirming ? t('confirm') : t('delete'),
+      confirming ? t('confirmDeleteTitle') : t('deletePromptTitle'),
       function () {
         if (pendingDeleteId === prompt.id) {
           clearPendingDelete();
@@ -478,8 +514,8 @@
     const input = document.createElement('input');
     input.type = 'text';
     input.className = 'folder-rename';
-    input.placeholder = 'Folder name';
-    input.setAttribute('aria-label', 'New folder name');
+    input.placeholder = t('folderNamePlaceholder');
+    input.setAttribute('aria-label', t('newFolderLabel'));
     folderBar.appendChild(input);
     input.focus();
 
@@ -515,6 +551,12 @@
   }
 
   addFolderButton.addEventListener('click', startFolderCreate);
+
+  if (settingsButton) {
+    settingsButton.addEventListener('click', function () {
+      post({ type: 'openSettings' });
+    });
+  }
 
   /* ---------- extension messages ---------- */
 
