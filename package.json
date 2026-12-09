@@ -96,7 +96,7 @@
             "ja"
           ],
           "enumDescriptions": [
-            "Follow the VS Code display language. 跟隨 VS Code 介面語言。",
+            "Follow the editor display language. 跟隨編輯器介面語言。",
             "English",
             "繁體中文",
             "简体中文",

@@ -111,6 +111,20 @@ svg {
 
 .row > label {
   flex: 0 0 190px;
+  min-width: 0;
+}
+
+/* 路徑這類長文字欄位改為上下堆疊，輸入框吃滿整列寬度。 */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.field > label {
+  color: var(--vscode-foreground);
+  font-size: 12.5px;
 }
 
 .control {
@@ -163,14 +177,20 @@ input[type='number'] {
 
 .path-input {
   display: flex;
+  align-items: center;
   flex: 1;
   gap: 8px;
+  width: 100%;
   min-width: 0;
 }
 
 .path-input input {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
+  min-height: 32px;
+  padding: 5px 10px;
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 12.5px;
 }
 
 button {
@@ -305,5 +325,35 @@ button.ghost:hover {
 
   100% {
     opacity: 0;
+  }
+}
+
+/* 設定頁放在窄面板或分割視窗時，列改為上下堆疊，避免標籤吃掉輸入框寬度。 */
+@media (max-width: 560px) {
+  body {
+    padding: 18px 14px 32px;
+  }
+
+  .row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .row > label {
+    flex: 0 0 auto;
+  }
+
+  .control,
+  select {
+    width: 100%;
+  }
+
+  .path-input {
+    flex-wrap: wrap;
+  }
+
+  .path-input input {
+    flex: 1 1 100%;
   }
 }

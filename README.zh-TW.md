@@ -25,7 +25,7 @@
 - 複製不改變狀態：複製只寫入剪貼簿，「標記為已使用」改成獨立操作，想複製幾次都不會把卡片灰掉
 - 已使用標記：已使用的卡片會沉到資料夾底部，並以左側主題色條與「已使用」徽章標示、文字轉為淡色，需要時可再點一次取消
 - 雙擊原地編輯：雙擊卡片文字即進入編輯，`Ctrl+Enter`／`Cmd+Enter` 或點擊外部存檔，`Esc` 取消
-- 四種介面語言：英文、繁體中文、簡體中文、日文。可自動跟隨 VS Code 顯示語言，或直接在設定頁指定
+- 四種介面語言：英文、繁體中文、簡體中文、日文。可自動跟隨編輯器顯示語言，或直接在設定頁指定
 - 可自訂儲存位置：使用各平台預設位置，或指定任何資料夾與 `.json` 檔案
 - 深色與淺色自適應：所有顏色取自 VS Code 主題變數，跟隨使用者目前主題
 
@@ -59,7 +59,7 @@ PromptDeck 只使用標準 VS Code Extension API（Webview View、設定、剪�
 ## 設定
 
 - `promptdeck.fontSize`：卡片文字大小，單位 px，預設 `13`，可設定範圍 `11`–`24`
-- `promptdeck.language`：介面語言，可選 `auto`、`en`、`zh-TW`、`zh-CN`、`ja`；預設 `auto` 跟隨 VS Code 顯示語言
+- `promptdeck.language`：介面語言，可選 `auto`、`en`、`zh-TW`、`zh-CN`、`ja`；預設 `auto` 跟隨編輯器顯示語言
 - `promptdeck.storagePath`：儲存用的資料夾或 `.json` 檔案路徑，留空表示使用平台預設位置，開頭的 `~` 會展開為家目錄
 
 變更此設定會立即改用該檔案，既有提示詞不會自動搬過去。
@@ -134,7 +134,7 @@ npm run package
 - 換電腦怎麼帶走？把 `promptdeck.storagePath` 指到同步資料夾（OneDrive、Dropbox、git repo、網路磁碟），或手動複製 `prompts.json`。
 - 0.1.0 的提示詞跑去哪了？首次啟動時已搬進 `prompts.json`，舊資料仍留在 VS Code 的全域儲存中當被動備份。
 - 支援哪些編輯器？見上方「支援的編輯器」。
-- 介面語言有哪些？英文、繁體中文、簡體中文、日文，預設跟隨 VS Code 顯示語言。
+- 介面語言有哪些？英文、繁體中文、簡體中文、日文，預設跟隨編輯器顯示語言。
 
 MIT License，詳見 [LICENSE](https://github.com/a19901201/PromptDeck/blob/main/LICENSE)。
 
