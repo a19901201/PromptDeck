@@ -246,19 +246,48 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
 <body>
   <header class="toolbar">
     <div class="folder-bar" id="folderBar" role="tablist" aria-label="${strings.foldersLabel}"></div>
-    <button class="toolbar-button icon" id="settingsButton" type="button" title="${strings.settingsTitle}" aria-label="${strings.settingsTitle}">&#9881;</button>
-    <button class="toolbar-button" id="addFolderButton" type="button" title="${strings.newFolderTitle}" aria-label="${strings.newFolderTitle}">+</button>
+    <button class="toolbar-button" id="settingsButton" type="button" title="${strings.settingsTitle}" aria-label="${strings.settingsTitle}">${svgIcon(SETTINGS_ICON, 16)}</button>
+    <button class="toolbar-button" id="addFolderButton" type="button" title="${strings.newFolderTitle}" aria-label="${strings.newFolderTitle}">${svgIcon(FOLDER_PLUS_ICON, 16)}</button>
   </header>
   <main class="list" id="list" aria-live="polite"></main>
   <footer class="composer">
-    <textarea id="composer" rows="3" placeholder="${strings.composerPlaceholder}" aria-label="${strings.composerPlaceholder}"></textarea>
-    <button class="toolbar-button primary" id="addButton" type="button" title="${strings.addPromptTitle}">${strings.add}</button>
+    <div class="composer-row">
+      <textarea id="composer" rows="3" placeholder="${strings.composerPlaceholder}" aria-label="${strings.composerPlaceholder}"></textarea>
+      <button class="composer-send" id="addButton" type="button" title="${strings.addPromptTitle}" aria-label="${strings.addPromptTitle}">${svgIcon(SEND_ICON, 16)}</button>
+    </div>
+    <p class="composer-hint">${strings.composerHint}</p>
   </footer>
   <script nonce="${nonce}" src="${scriptUri}"></script>
 </body>
 </html>`;
   }
 }
+
+/** 以主題色的內嵌 SVG 圖示，避免外部字型或 CDN 依賴。 */
+function svgIcon(paths: readonly string[], size: number, viewBox = '0 0 16 16', strokeWidth = 1.5): string {
+  const body = paths.map((d) => `<path d="${d}" />`).join('');
+  return `<svg viewBox="${viewBox}" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`;
+}
+
+const SETTINGS_ICON = [
+  'M1.5 3.5h4.9',
+  'M9.1 3.5h5.4',
+  'M7.5 1.9a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2',
+  'M1.5 8h1.4',
+  'M5.6 8h8.9',
+  'M4 6.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2',
+  'M1.5 12.5h7.4',
+  'M11.6 12.5h2.9',
+  'M10 10.9a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2'
+];
+
+const FOLDER_PLUS_ICON = [
+  'M1.5 5.5a1.5 1.5 0 0 1 1.5-1.5h2.7l1.6 2h5.7a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H3a1.5 1.5 0 0 1-1.5-1.5z',
+  'M8 8.5v3',
+  'M6.5 10h3'
+];
+
+const SEND_ICON = ['M8 13V3.5', 'M4.2 7.3 8 3.5l3.8 3.8'];
 
 function createNonce(): string {
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';

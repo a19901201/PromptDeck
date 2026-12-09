@@ -4,54 +4,119 @@
   box-sizing: border-box;
 }
 
+:root {
+  --pd-radius-sm: 6px;
+  --pd-radius: 10px;
+  --pd-radius-pill: 999px;
+  --pd-border: var(--vscode-panel-border, rgba(128, 128, 128, 0.28));
+  --pd-surface: var(--vscode-editorWidget-background, rgba(128, 128, 128, 0.07));
+  --pd-hover: var(--vscode-toolbar-hoverBackground, rgba(128, 128, 128, 0.16));
+}
+
 body {
-  max-width: 720px;
+  max-width: 760px;
   margin: 0 auto;
-  padding: 16px 20px 32px;
+  padding: 24px 24px 40px;
   color: var(--vscode-foreground);
   background: var(--vscode-editor-background);
   font-family: var(--vscode-font-family);
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.brand-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
 }
 
 h1 {
-  margin: 0 0 4px;
-  font-size: 18px;
+  margin: 0 0 3px;
+  font-size: 19px;
   font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 h2 {
-  margin: 0 0 8px;
-  font-size: 13px;
+  margin: 0;
+  font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.07em;
   color: var(--vscode-descriptionForeground);
 }
 
 .intro {
-  margin: 0 0 20px;
+  margin: 0;
   color: var(--vscode-descriptionForeground);
+  font-size: 12.5px;
 }
 
-section {
-  margin-bottom: 20px;
-  padding: 14px 16px;
-  border: 1px solid var(--vscode-panel-border, rgba(128, 128, 128, 0.35));
-  border-radius: 6px;
-  background: var(--vscode-editorWidget-background, transparent);
+.card {
+  margin-bottom: 16px;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-radius);
+  background: var(--pd-surface);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.card:hover {
+  border-color: var(--vscode-focusBorder);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 12px;
+}
+
+.card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--pd-hover);
+  color: var(--vscode-textLink-foreground);
+}
+
+svg {
+  display: block;
+  flex: 0 0 auto;
 }
 
 .row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 8px;
+  gap: 14px;
+  margin-bottom: 10px;
 }
 
 .row > label {
-  flex: 0 0 180px;
+  flex: 0 0 190px;
+}
+
+.control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 select,
@@ -65,27 +130,42 @@ button {
 select,
 input[type='text'],
 input[type='number'] {
-  padding: 4px 6px;
-  border: 1px solid var(--vscode-input-border, transparent);
-  border-radius: 3px;
+  min-height: 28px;
+  padding: 4px 9px;
+  border: 1px solid var(--vscode-input-border, var(--pd-border));
+  border-radius: var(--pd-radius-sm);
   background: var(--vscode-input-background);
   color: var(--vscode-input-foreground);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+select:hover,
+input[type='text']:hover,
+input[type='number']:hover {
+  border-color: var(--vscode-focusBorder);
 }
 
 select:focus,
 input:focus {
-  outline: 1px solid var(--vscode-focusBorder);
-  outline-offset: -1px;
+  outline: none;
+  border-color: var(--vscode-focusBorder);
+  box-shadow: 0 0 0 1px var(--vscode-focusBorder);
 }
 
 input[type='number'] {
-  width: 80px;
+  width: 88px;
+}
+
+.unit {
+  color: var(--vscode-descriptionForeground);
+  font-size: 11px;
 }
 
 .path-input {
   display: flex;
   flex: 1;
-  gap: 6px;
+  gap: 8px;
+  min-width: 0;
 }
 
 .path-input input {
@@ -94,16 +174,26 @@ input[type='number'] {
 }
 
 button {
-  padding: 4px 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 4px 13px;
   border: 1px solid transparent;
-  border-radius: 3px;
-  background: var(--vscode-button-secondaryBackground, rgba(128, 128, 128, 0.2));
+  border-radius: var(--pd-radius-sm);
+  background: var(--vscode-button-secondaryBackground, var(--pd-hover));
   color: var(--vscode-button-secondaryForeground, var(--vscode-foreground));
   cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
 }
 
 button:hover {
   background: var(--vscode-button-secondaryHoverBackground, rgba(128, 128, 128, 0.3));
+}
+
+button:active {
+  transform: scale(0.97);
 }
 
 button.primary {
@@ -115,8 +205,19 @@ button.primary:hover {
   background: var(--vscode-button-hoverBackground);
 }
 
+button.ghost {
+  border-color: var(--pd-border);
+  background: transparent;
+  color: var(--vscode-foreground);
+}
+
+button.ghost:hover {
+  border-color: var(--vscode-focusBorder);
+  background: var(--pd-hover);
+}
+
 .hint {
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   color: var(--vscode-descriptionForeground);
   font-size: 12px;
 }
@@ -126,29 +227,41 @@ button.primary:hover {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 12px;
-  padding: 8px 10px;
-  border-radius: 4px;
-  background: var(--vscode-textCodeBlock-background, rgba(128, 128, 128, 0.1));
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border: 1px dashed var(--pd-border);
+  border-radius: var(--pd-radius-sm);
+  background: var(--vscode-textCodeBlock-background, rgba(128, 128, 128, 0.08));
 }
 
 .current-label {
   color: var(--vscode-descriptionForeground);
+  font-size: 12px;
 }
 
 .current code {
   flex: 1 1 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-radius-sm);
+  background: var(--vscode-textCodeBlock-background, rgba(0, 0, 0, 0.18));
+  color: var(--vscode-textPreformat-foreground, var(--vscode-foreground));
   overflow-wrap: anywhere;
   font-family: var(--vscode-editor-font-family, monospace);
   font-size: 12px;
 }
 
-.badge {
-  padding: 0 6px;
-  border-radius: 8px;
-  background: var(--vscode-badge-background);
-  color: var(--vscode-badge-foreground);
-  font-size: 10px;
+.badge,
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 9px;
+  border-radius: var(--pd-radius-pill);
+  background: var(--vscode-badge-background, var(--pd-hover));
+  color: var(--vscode-badge-foreground, var(--vscode-foreground));
+  font-size: 10.5px;
+  line-height: 18px;
   letter-spacing: 0.04em;
 }
 
@@ -162,9 +275,35 @@ button.primary:hover {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
+  margin-top: 4px;
 }
 
 .status {
-  color: var(--vscode-descriptionForeground);
+  color: var(--vscode-testing-iconPassed, var(--vscode-charts-green, #3fb950));
   font-size: 12px;
+  opacity: 0;
+}
+
+.status.show {
+  animation: status-fade 2.6s ease forwards;
+}
+
+@keyframes status-fade {
+  0% {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+
+  12% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  72% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
 }

@@ -28,6 +28,7 @@ export interface WebviewStrings {
   newFolderTitle: string;
   addPromptTitle: string;
   composerPlaceholder: string;
+  composerHint: string;
   add: string;
 }
 
@@ -94,6 +95,7 @@ const EN: PromptStrings = {
     newFolderTitle: 'New folder',
     addPromptTitle: 'Add prompt',
     composerPlaceholder: 'New prompt, Ctrl+Enter to add',
+    composerHint: 'Ctrl+Enter to add · double-click a card to edit',
     add: 'Add'
   },
   native: {
@@ -154,6 +156,7 @@ const ZH_TW: PromptStrings = {
     newFolderTitle: '新增資料夾',
     addPromptTitle: '新增提示詞',
     composerPlaceholder: '輸入新提示詞，Ctrl+Enter 新增',
+    composerHint: 'Ctrl+Enter 新增 · 雙擊卡片編輯',
     add: '新增'
   },
   native: {
@@ -214,6 +217,7 @@ const ZH_CN: PromptStrings = {
     newFolderTitle: '新建文件夹',
     addPromptTitle: '新增提示词',
     composerPlaceholder: '输入新提示词，Ctrl+Enter 新增',
+    composerHint: 'Ctrl+Enter 新增 · 双击卡片编辑',
     add: '新增'
   },
   native: {
@@ -274,6 +278,7 @@ const JA: PromptStrings = {
     newFolderTitle: '新しいフォルダー',
     addPromptTitle: 'プロンプトを追加',
     composerPlaceholder: '新しいプロンプト（Ctrl+Enter で追加）',
+    composerHint: 'Ctrl+Enter で追加 · ダブルクリックで編集',
     add: '追加'
   },
   native: {

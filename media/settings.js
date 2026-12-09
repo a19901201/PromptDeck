@@ -52,6 +52,25 @@
     post({ type: 'reveal' });
   });
 
+  let statusTimer = 0;
+
+  /** 「已儲存」狀態淡入淡出，動畫結束後清空文字避免殘留。 */
+  function showStatus(text) {
+    window.clearTimeout(statusTimer);
+    status.classList.remove('show');
+    status.textContent = text || '';
+    if (!text) {
+      return;
+    }
+    // 強制重排，讓同一個元素可重新播放動畫。
+    void status.offsetWidth;
+    status.classList.add('show');
+    statusTimer = window.setTimeout(function () {
+      status.classList.remove('show');
+      status.textContent = '';
+    }, 2600);
+  }
+
   window.addEventListener('message', function (event) {
     const message = event.data;
     if (!message || message.type !== 'values' || !message.values) {
@@ -65,7 +84,7 @@
     currentPath.textContent = values.filePath || '';
     pathSource.textContent = values.sourceLabel || '';
     pathSource.dataset.kind = values.isCustom ? 'custom' : 'default';
-    status.textContent = values.status || '';
+    showStatus(values.status);
   });
 
   post({ type: 'ready' });
