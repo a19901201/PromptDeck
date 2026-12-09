@@ -24,8 +24,10 @@ jobs:
           node-version: '22'
           cache: npm
 
+      # npm 11 產生的 lock 只含當前平台的 optional 依賴（@vscode/vsce-sign-*），
+      # `npm ci` 在 CI 會因缺少其他平台條目而失敗，故改用 npm install。
       - name: Install dependencies
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       - name: Compile
         run: npm run compile
