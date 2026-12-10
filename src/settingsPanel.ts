@@ -247,10 +247,10 @@ export class SettingsPanel {
       <span id="pathSource" class="badge"></span>
       <code id="currentPath"></code>
     </div>
-    <div class="row">
+    <div class="field">
       <label for="storagePath">${strings.customPathLabel}</label>
       <div class="path-input">
-        <input id="storagePath" type="text" spellcheck="false" placeholder="${strings.customPathPlaceholder}" />
+        <input id="storagePath" type="text" spellcheck="false" autocomplete="off" placeholder="${strings.customPathPlaceholder}" />
         <button id="browse" class="ghost" type="button">${svgIcon(FOLDER_ICON, 14)}<span>${strings.browse}</span></button>
       </div>
     </div>

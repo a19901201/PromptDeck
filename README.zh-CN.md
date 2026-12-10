@@ -1,7 +1,7 @@
 # PromptDeck
 
-[![VS Marketplace](https://img.shields.io/visual-studio-marketplace/v/a19901201.promptdeck?label=Marketplace&logo=visualstudiocode)](https://marketplace.visualstudio.com/items?itemName=a19901201.promptdeck)
-[![Installs](https://img.shields.io/visual-studio-marketplace/i/a19901201.promptdeck?label=installs)](https://marketplace.visualstudio.com/items?itemName=a19901201.promptdeck)
+[![VS Marketplace](https://vsmarketplacebadges.dev/version/a19901201.promptdeck.svg?label=Marketplace)](https://marketplace.visualstudio.com/items?itemName=a19901201.promptdeck)
+[![Installs](https://vsmarketplacebadges.dev/installs/a19901201.promptdeck.svg?label=installs)](https://marketplace.visualstudio.com/items?itemName=a19901201.promptdeck)
 [![License](https://img.shields.io/github/license/a19901201/PromptDeck)](https://github.com/a19901201/PromptDeck/blob/main/LICENSE)
 
 [English](README.md) · [繁體中文](README.zh-TW.md) · **简体中文**
@@ -25,7 +25,7 @@
 - 复制不改变状态：复制只写入剪贴板，「标记为已使用」改为独立操作，复制多少次都不会把卡片灰掉
 - 已使用标记：已使用的卡片会沉到文件夹底部，并以左侧主题色条与「已使用」徽章标示、文字转为淡色，需要时可再点一次取消
 - 双击原地编辑：双击卡片文字即进入编辑，`Ctrl+Enter`／`Cmd+Enter` 或点击外部保存，`Esc` 取消
-- 四种界面语言：英文、繁体中文、简体中文、日文。可自动跟随 VS Code 显示语言，或直接在设置页指定
+- 四种界面语言：英文、繁体中文、简体中文、日文。可自动跟随编辑器显示语言，或直接在设置页指定
 - 可自定义存储位置：使用各平台默认位置，或指定任意文件夹与 `.json` 文件
 - 深色与浅色自适应：所有颜色取自 VS Code 主题变量，跟随用户当前主题
 
@@ -59,7 +59,7 @@ PromptDeck 只使用标准 VS Code Extension API（Webview View、设置、剪�
 ## 设置
 
 - `promptdeck.fontSize`：卡片文字大小，单位 px，默认 `13`，范围 `11`–`24`
-- `promptdeck.language`：界面语言，可选 `auto`、`en`、`zh-TW`、`zh-CN`、`ja`；默认 `auto` 跟随 VS Code 显示语言
+- `promptdeck.language`：界面语言，可选 `auto`、`en`、`zh-TW`、`zh-CN`、`ja`；默认 `auto` 跟随编辑器显示语言
 - `promptdeck.storagePath`：存储用的文件夹或 `.json` 文件路径，留空表示使用平台默认位置，开头的 `~` 会展开为家目录
 
 更改此设置会立即改用该文件，既有提示词不会自动迁移过去。
@@ -134,7 +134,7 @@ npm run package
 - 换电脑怎么带走？把 `promptdeck.storagePath` 指向同步文件夹（OneDrive、Dropbox、git repo、网络磁盘），或手动复制 `prompts.json`。
 - 0.1.0 的提示词去哪了？首次启动时已迁移进 `prompts.json`，旧数据仍留在 VS Code 的全局存储中作为被动备份。
 - 支持哪些编辑器？见上方「支持的编辑器」。
-- 界面语言有哪些？英文、繁体中文、简体中文、日文，默认跟随 VS Code 显示语言。
+- 界面语言有哪些？英文、繁体中文、简体中文、日文，默认跟随编辑器显示语言。
 
 MIT License，详见 [LICENSE](https://github.com/a19901201/PromptDeck/blob/main/LICENSE)。
 
