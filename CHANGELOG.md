@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.3
+- 設定頁的自訂儲存路徑改為標籤在上、輸入框在下並吃滿整列寬度，輸入框改用等寬字體並提高高度，長路徑更容易檢視與編輯
+- 設定頁在窄面板或分割視窗（寬度 560px 以下）自動改為上下堆疊版面，避免標籤擠壓輸入框
+- 語言選項的「自動」改用中性用詞（`Follow editor language`、自動跟隨編輯器語言、自动跟随编辑器语言、エディターの言語に合わせる），`promptdeck.language` 設定說明同步調整
+- 自訂路徑輸入框關閉自動完成提示，避免瀏覽器與輸入法跳出歷史建議
+- README 三語的 Marketplace 徽章改用 `vsmarketplacebadges.dev`，修正 shields.io 端點下架後僅顯示 retired 佔位圖的問題
+
 ## 0.1.2
 - 搜尋曝光強化：Marketplace 分類新增 `AI`，關鍵字補齊 `prompt-engineering`、`prompt-workflow`、`ai-assistant`、`code-assistant`、`agent`、`workflow` 等高頻檢索詞，描述同步帶到 prompt workflow 概念
 - 側邊欄介面現代化：內嵌 SVG 圖示（設定、新增資料夾、送出、複製、勾選、刪除）、膠囊造型資料夾分頁、圓角卡片與加粗圓角拖曳指示線
