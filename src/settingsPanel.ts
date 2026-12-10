@@ -1,3 +1,5 @@
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { currentStrings } from './i18n';
 import { StorageManager } from './storageManager';
@@ -5,6 +7,35 @@ import { StorageManager } from './storageManager';
 const MEDIA_FOLDER = 'media';
 const PANEL_VIEW_TYPE = 'promptdeck.settings';
 const LANGUAGE_VALUES = ['auto', 'en', 'zh-TW', 'zh-CN', 'ja'];
+
+/**
+ * 只有桌面版且檔案在本機時，才有系統檔案總管可以顯示儲存檔。
+ * 瀏覽器版編輯器（code-server 等）與遠端（SSH／WSL／Container）都只能把檔案開在編輯器分頁。
+ */
+function canRevealInOs(): boolean {
+  return vscode.env.uiKind === vscode.UIKind.Desktop && !vscode.env.remoteName;
+}
+
+/**
+ * 在編輯器分頁開啟儲存檔。
+ * 瀏覽器版編輯器（code-server 等）與遠端環境沒有本機檔案總管可用，
+ * 改由編輯器顯示檔案內容；檔案位於目前工作區時順便讓 Explorer 選取它。
+ */
+async function openFileInEditor(uri: vscode.Uri): Promise<boolean> {
+  if (vscode.workspace.getWorkspaceFolder(uri)) {
+    try {
+      await vscode.commands.executeCommand('revealInExplorer', uri);
+    } catch {
+      // 無法在 Explorer 選取時不影響後續開檔。
+    }
+  }
+  try {
+    await vscode.commands.executeCommand('vscode.open', uri);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function normalizeFontSize(value: unknown): number {
   const parsed = typeof value === 'number' ? value : Number.parseInt(String(value ?? ''), 10);
@@ -143,12 +174,15 @@ export class SettingsPanel {
         return;
       }
       case 'browse': {
+        // 預設從目前儲存檔所在資料夾開始瀏覽，避免每次都要從頭找路徑。
+        const currentFolder = path.dirname(this.storage.getInfo().filePath);
         const picked = await vscode.window.showOpenDialog({
           canSelectFolders: true,
           canSelectFiles: false,
           canSelectMany: false,
           openLabel: strings.chooseFolder,
-          title: strings.browseTitle
+          title: strings.browseTitle,
+          defaultUri: fs.existsSync(currentFolder) ? vscode.Uri.file(currentFolder) : undefined
         });
         if (!picked || picked.length === 0) {
           return;
@@ -160,10 +194,21 @@ export class SettingsPanel {
         return;
       }
       case 'reveal': {
+        const fileUri = vscode.Uri.file(this.storage.ensureFile());
+        // 沒有本機檔案總管的環境直接在編輯器分頁開啟儲存檔，用看程式碼的方式檢視實際檔案。
+        if (!canRevealInOs()) {
+          if (!(await openFileInEditor(fileUri))) {
+            void vscode.window.showErrorMessage(strings.revealFileFailed);
+          }
+          return;
+        }
         try {
-          await vscode.commands.executeCommand('revealFileInOS', vscode.Uri.file(this.storage.getInfo().filePath));
+          await vscode.commands.executeCommand('revealFileInOS', fileUri);
         } catch {
-          void vscode.window.showErrorMessage(strings.revealFailed);
+          // 遠端或非 Electron 編輯器沒有原生顯示指令時，退回編輯器開檔。
+          if (!(await openFileInEditor(fileUri))) {
+            void vscode.window.showErrorMessage(strings.revealLocationFailed);
+          }
         }
         return;
       }
@@ -174,6 +219,10 @@ export class SettingsPanel {
 
   private getHtml(): string {
     const strings = currentStrings().native;
+    // 按鈕文字依環境切換：能顯示檔案位置時講「位置」，否則只能講「檔案」。
+    const revealInOs = canRevealInOs();
+    const revealLabel = revealInOs ? strings.revealLocation : strings.revealFile;
+    const revealHint = revealInOs ? strings.revealLocationHint : strings.revealFileHint;
     const nonce = createNonce();
     const webview = this.panel.webview;
     const styleUri = webview.asWebviewUri(vscode.Uri.joinPath(this.extensionUri, MEDIA_FOLDER, 'settings.css'));
@@ -257,7 +306,7 @@ export class SettingsPanel {
     <div class="buttons">
       <button id="apply" class="primary" type="button">${svgIcon(CHECK_ICON, 14)}<span>${strings.apply}</span></button>
       <button id="reset" type="button">${strings.reset}</button>
-      <button id="reveal" type="button">${svgIcon(EXTERNAL_ICON, 14)}<span>${strings.reveal}</span></button>
+      <button id="reveal" type="button" title="${revealHint}">${svgIcon(revealInOs ? EXTERNAL_ICON : FILE_ICON, 14)}<span>${revealLabel}</span></button>
       <span id="status" class="status" role="status" aria-live="polite"></span>
     </div>
   </section>
@@ -315,5 +364,10 @@ const EXTERNAL_ICON = [
   'M6.5 3.5h-3a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3',
   'M9 2.5h4.5V7',
   'M13.2 2.8 8 8'
+];
+
+const FILE_ICON = [
+  'M4 1.5h4.6l3.9 3.9v9.1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2.5a1 1 0 0 1 1-1',
+  'M8.4 1.7v4h3.9'
 ];
 

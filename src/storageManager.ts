@@ -240,6 +240,23 @@ export class StorageManager {
     return { ...this.info };
   }
 
+  /**
+   * 確保儲存資料夾與檔案存在，並回傳實際檔案路徑。
+   * 「開啟儲存位置」前先呼叫，避免資料夾還沒建立時開啟動作直接失敗。
+   */
+  ensureFile(): string {
+    try {
+      fs.mkdirSync(path.dirname(this.info.filePath), { recursive: true });
+    } catch {
+      // 無法建立資料夾時仍回傳路徑，由呼叫端顯示失敗訊息。
+      return this.info.filePath;
+    }
+    if (!fs.existsSync(this.info.filePath)) {
+      this.persist();
+    }
+    return this.info.filePath;
+  }
+
   /** 設定中的儲存路徑變更後重新載入。 */
   reload(): void {
     this.info = this.resolveInfo();
