@@ -64,9 +64,13 @@ export interface NativeStrings {
   apply: string;
   reset: string;
   browse: string;
-  reveal: string;
+  revealLocation: string;
+  revealLocationHint: string;
+  revealFile: string;
+  revealFileHint: string;
   saved: string;
-  revealFailed: string;
+  revealLocationFailed: string;
+  revealFileFailed: string;
   browseTitle: string;
   chooseFolder: string;
 }
@@ -132,9 +136,13 @@ const EN: PromptStrings = {
     apply: 'Apply',
     reset: 'Use default',
     browse: 'Browse…',
-    reveal: 'Reveal',
+    revealLocation: 'Show in folder',
+    revealLocationHint: 'Show the storage file in the system file manager.',
+    revealFile: 'Open file',
+    revealFileHint: 'Open the storage file in an editor tab.',
     saved: 'Saved.',
-    revealFailed: 'Could not open the storage location.',
+    revealLocationFailed: 'Could not show where the storage file is.',
+    revealFileFailed: 'Could not open the storage file in the editor.',
     browseTitle: 'Choose a folder for PromptDeck data',
     chooseFolder: 'Use this folder'
   }
@@ -196,9 +204,13 @@ const ZH_TW: PromptStrings = {
     apply: '套用',
     reset: '改用預設',
     browse: '瀏覽…',
-    reveal: '開啟位置',
+    revealLocation: '開啟位置',
+    revealLocationHint: '在系統檔案總管中顯示儲存檔案。',
+    revealFile: '開啟檔案',
+    revealFileHint: '在編輯器分頁開啟儲存檔案。',
     saved: '已儲存。',
-    revealFailed: '無法開啟儲存位置。',
+    revealLocationFailed: '無法顯示儲存檔案的位置。',
+    revealFileFailed: '無法在編輯器開啟儲存檔案。',
     browseTitle: '選擇 PromptDeck 資料存放的資料夾',
     chooseFolder: '使用這個資料夾'
   }
@@ -260,9 +272,13 @@ const ZH_CN: PromptStrings = {
     apply: '应用',
     reset: '改用默认',
     browse: '浏览…',
-    reveal: '打开位置',
+    revealLocation: '打开位置',
+    revealLocationHint: '在系统文件管理器中显示存储文件。',
+    revealFile: '打开文件',
+    revealFileHint: '在编辑器标签页中打开存储文件。',
     saved: '已保存。',
-    revealFailed: '无法打开存储位置。',
+    revealLocationFailed: '无法显示存储文件的位置。',
+    revealFileFailed: '无法在编辑器中打开存储文件。',
     browseTitle: '选择保存 PromptDeck 数据的文件夹',
     chooseFolder: '使用此文件夹'
   }
@@ -324,9 +340,13 @@ const JA: PromptStrings = {
     apply: '適用',
     reset: '既定に戻す',
     browse: '参照…',
-    reveal: '場所を開く',
+    revealLocation: '場所を開く',
+    revealLocationHint: 'システムのファイルマネージャーで保存ファイルを表示します。',
+    revealFile: 'ファイルを開く',
+    revealFileHint: 'エディターのタブで保存ファイルを開きます。',
     saved: '保存しました。',
-    revealFailed: '保存場所を開けませんでした。',
+    revealLocationFailed: '保存ファイルの場所を表示できませんでした。',
+    revealFileFailed: 'エディターで保存ファイルを開けませんでした。',
     browseTitle: 'PromptDeck のデータを保存するフォルダーを選択',
     chooseFolder: 'このフォルダーを使用'
   }
