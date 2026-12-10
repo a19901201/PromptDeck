@@ -1,7 +1,7 @@
 # PromptDeck
 
-[![VS Marketplace](https://img.shields.io/visual-studio-marketplace/v/a19901201.promptdeck?label=Marketplace&logo=visualstudiocode)](https://marketplace.visualstudio.com/items?itemName=a19901201.promptdeck)
-[![Installs](https://img.shields.io/visual-studio-marketplace/i/a19901201.promptdeck?label=installs)](https://marketplace.visualstudio.com/items?itemName=a19901201.promptdeck)
+[![VS Marketplace](https://vsmarketplacebadges.dev/version/a19901201.promptdeck.svg?label=Marketplace)](https://marketplace.visualstudio.com/items?itemName=a19901201.promptdeck)
+[![Installs](https://vsmarketplacebadges.dev/installs/a19901201.promptdeck.svg?label=installs)](https://marketplace.visualstudio.com/items?itemName=a19901201.promptdeck)
 [![License](https://img.shields.io/github/license/a19901201/PromptDeck)](https://github.com/a19901201/PromptDeck/blob/main/LICENSE)
 
 **English** · [繁體中文](https://github.com/a19901201/PromptDeck/blob/main/README.zh-TW.md) · [简体中文](https://github.com/a19901201/PromptDeck/blob/main/README.zh-CN.md)
@@ -25,7 +25,7 @@ Half-formed prompts, debugging phrasings, and the project context you paste into
 - **Copy without side effects**: copying writes to the clipboard only. Marking a card as used is a separate, explicit action, so you can copy as many times as you like without the card greying out
 - **Used markers**: used cards sink to the bottom of the folder, drop to a muted tone, and carry an accent bar plus a Used badge; click again to restore
 - **Inline editing**: double-click a card to edit; `Ctrl+Enter`/`Cmd+Enter` or clicking away saves, `Esc` cancels
-- **Four interface languages**: English, Traditional Chinese, Simplified Chinese, and Japanese. Follow the VS Code display language automatically or pin one on the settings page
+- **Four interface languages**: English, Traditional Chinese, Simplified Chinese, and Japanese. Follow your editor's display language automatically, or pin one on the settings page
 - **Configurable storage location**: use the platform default, or point PromptDeck at any folder or `.json` file you like
 - **Theme aware**: every colour comes from VS Code theme variables, so light and dark themes are handled automatically
 
@@ -66,7 +66,7 @@ If your editor has no marketplace or the marketplace does not carry PromptDeck, 
 ## Settings
 
 - `promptdeck.fontSize`: card text size in px, default `13`, range `11`–`24`
-- `promptdeck.language`: interface language, one of `auto`, `en`, `zh-TW`, `zh-CN`, `ja`; default `auto` follows the VS Code display language
+- `promptdeck.language`: interface language, one of `auto`, `en`, `zh-TW`, `zh-CN`, `ja`; the default `auto` follows your editor's display language
 - `promptdeck.storagePath`: folder or `.json` file used for storage. Empty means the platform default. `~` is expanded to your home directory
 
 Changing this setting switches PromptDeck to that file immediately; existing prompts are not copied over automatically.
