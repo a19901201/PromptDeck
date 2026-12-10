@@ -26,6 +26,10 @@
     confirmDeleteTitle: 'Click again to delete',
     deleteFolderTitle: 'Delete folder',
     deleteFolderAria: 'Delete folder {name}',
+    folderMenuTitle: 'Folder actions',
+    folderMenuAria: 'Folder actions for {name}',
+    renameFolderTitle: 'Rename folder',
+    editTitle: 'Edit prompt',
     folderNamePlaceholder: 'Folder name',
     newFolderLabel: 'New folder name'
   };
@@ -52,6 +56,7 @@
   let pendingDeleteTimer = 0;
   let draggingId = null;
   let dropTarget = null;
+  let folderMenu = null;
 
   function post(message) {
     vscode.postMessage(message);
@@ -76,6 +81,8 @@
       'M6.6 7.2v4',
       'M9.4 7.2v4'
     ],
+    pencil: ['M11.4 2.4 13.6 4.6 5.5 12.7 2.6 13.4 3.3 10.5z', 'M9.8 4l2.2 2.2'],
+    more: ['M3.2 8h.8', 'M7.6 8h.8', 'M12 8h.8'],
     empty: {
       viewBox: '0 0 48 48',
       strokeWidth: 2.4,
@@ -193,6 +200,7 @@
   /* ---------- folders ---------- */
 
   function renderFolders() {
+    closeFolderMenu();
     folderBar.textContent = '';
     state.folders.forEach(function (folder) {
       folderBar.appendChild(createFolderTab(folder));
@@ -209,6 +217,7 @@
     tab.dataset.folderId = folder.id;
 
     const label = document.createElement('span');
+    label.className = 'folder-label';
     label.textContent = folder.name;
     label.title = folder.name;
     tab.appendChild(label);
@@ -227,18 +236,17 @@
       startFolderRename(tab, folder);
     });
 
-    if (folder.id !== DEFAULT_FOLDER_ID) {
-      const remove = iconButton(
-        'trash',
-        tf('deleteFolderAria', { name: folder.name }),
-        t('deleteFolderTitle'),
-        function () {
-          post({ type: 'deleteFolder', id: folder.id });
-        }
-      );
-      remove.classList.add('danger');
-      tab.appendChild(remove);
-    }
+    const menuButton = iconButton(
+      'more',
+      tf('folderMenuAria', { name: folder.name }),
+      t('folderMenuTitle'),
+      function () {
+        toggleFolderMenu(menuButton, tab, folder);
+      }
+    );
+    menuButton.setAttribute('aria-haspopup', 'menu');
+    menuButton.setAttribute('aria-expanded', 'false');
+    tab.appendChild(menuButton);
 
     tab.addEventListener('dragover', function (event) {
       if (!draggingId) {
@@ -273,8 +281,105 @@
     return tab;
   }
 
+  /* ---------- folder menu ---------- */
+
+  function closeFolderMenu() {
+    if (!folderMenu) {
+      return;
+    }
+    const element = folderMenu.element;
+    const anchor = folderMenu.anchor;
+    folderMenu = null;
+    if (anchor && anchor.isConnected) {
+      anchor.classList.remove('menu-open');
+      anchor.setAttribute('aria-expanded', 'false');
+    }
+    if (element.parentNode) {
+      element.parentNode.removeChild(element);
+    }
+  }
+
+  function createMenuItem(icon, label, danger, onClick, ariaLabel) {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'folder-menu-item' + (danger ? ' danger' : '');
+    item.setAttribute('role', 'menuitem');
+    item.setAttribute('aria-label', ariaLabel || label);
+    item.appendChild(createIcon(icon, 14));
+    const text = document.createElement('span');
+    text.textContent = label;
+    item.appendChild(text);
+    item.addEventListener('click', function (event) {
+      event.stopPropagation();
+      onClick();
+    });
+    return item;
+  }
+
+  /** 選單掛在 body 並以 fixed 定位，避免被 folder-bar 的橫向捲動裁切。 */
+  function openFolderMenu(anchor, tab, folder) {
+    closeFolderMenu();
+
+    const menu = document.createElement('div');
+    menu.className = 'folder-menu';
+    menu.setAttribute('role', 'menu');
+    menu.setAttribute('aria-label', t('folderMenuTitle'));
+
+    menu.appendChild(
+      createMenuItem('pencil', t('renameFolderTitle'), false, function () {
+        closeFolderMenu();
+        startFolderRename(tab, folder);
+      })
+    );
+
+    if (folder.id !== DEFAULT_FOLDER_ID) {
+      menu.appendChild(
+        createMenuItem(
+          'trash',
+          t('deleteFolderTitle'),
+          true,
+          function () {
+            closeFolderMenu();
+            post({ type: 'deleteFolder', id: folder.id });
+          },
+          tf('deleteFolderAria', { name: folder.name })
+        )
+      );
+    }
+
+    document.body.appendChild(menu);
+
+    const rect = anchor.getBoundingClientRect();
+    const width = menu.offsetWidth;
+    const height = menu.offsetHeight;
+    const left = Math.max(6, Math.min(rect.left, window.innerWidth - width - 6));
+    const top =
+      rect.bottom + height + 8 <= window.innerHeight
+        ? rect.bottom + 4
+        : Math.max(6, rect.top - height - 4);
+    menu.style.left = left + 'px';
+    menu.style.top = top + 'px';
+
+    anchor.classList.add('menu-open');
+    anchor.setAttribute('aria-expanded', 'true');
+    folderMenu = { element: menu, anchor: anchor };
+
+    const first = menu.querySelector('.folder-menu-item');
+    if (first) {
+      first.focus();
+    }
+  }
+
+  function toggleFolderMenu(anchor, tab, folder) {
+    if (folderMenu && folderMenu.anchor === anchor) {
+      closeFolderMenu();
+      return;
+    }
+    openFolderMenu(anchor, tab, folder);
+  }
+
   function startFolderRename(tab, folder) {
-    const label = tab.querySelector('span');
+    const label = tab.querySelector('.folder-label');
     if (!label) {
       return;
     }
@@ -346,6 +451,12 @@
     });
   }
 
+  function beginEdit(id) {
+    clearPendingDelete();
+    editingId = id;
+    renderList();
+  }
+
   function createCard(prompt) {
     const card = document.createElement('div');
     card.className = 'card' + (prompt.used ? ' used' : '');
@@ -383,13 +494,17 @@
     text.textContent = prompt.text;
     text.title = t('editHint');
     text.addEventListener('dblclick', function () {
-      editingId = prompt.id;
-      renderList();
+      beginEdit(prompt.id);
     });
     card.appendChild(text);
 
     const actions = document.createElement('div');
     actions.className = 'card-actions';
+
+    const editButton = iconButton('pencil', t('editTitle'), t('editTitle'), function () {
+      beginEdit(prompt.id);
+    });
+    actions.appendChild(editButton);
 
     const copyButton = iconButton('copy', t('copyTitle'), t('copyTitle'), function () {
       post({ type: 'copyPrompt', id: prompt.id });
@@ -621,6 +736,17 @@
   }
 
   addFolderButton.addEventListener('click', startFolderCreate);
+
+  /* ---------- 選單關閉時機 ---------- */
+
+  document.addEventListener('click', closeFolderMenu);
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') {
+      closeFolderMenu();
+    }
+  });
+  window.addEventListener('scroll', closeFolderMenu, true);
+  window.addEventListener('resize', closeFolderMenu);
 
   /* ---------- extension messages ---------- */
 
