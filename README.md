@@ -1,7 +1,7 @@
 # PromptDeck
 
-[![VS Marketplace](https://img.shields.io/visual-studio-marketplace/v/a19901201.promptdeck?label=Marketplace&logo=visualstudiocode)](https://marketplace.visualstudio.com/items?itemName=a19901201.promptdeck)
-[![Installs](https://img.shields.io/visual-studio-marketplace/i/a19901201.promptdeck?label=installs)](https://marketplace.visualstudio.com/items?itemName=a19901201.promptdeck)
+[![VS Marketplace](https://vsmarketplacebadges.dev/version/a19901201.promptdeck.svg?label=Marketplace)](https://marketplace.visualstudio.com/items?itemName=a19901201.promptdeck)
+[![Installs](https://vsmarketplacebadges.dev/installs/a19901201.promptdeck.svg?label=installs)](https://marketplace.visualstudio.com/items?itemName=a19901201.promptdeck)
 [![License](https://img.shields.io/github/license/a19901201/PromptDeck)](https://github.com/a19901201/PromptDeck/blob/main/LICENSE)
 
 **English** · [繁體中文](https://github.com/a19901201/PromptDeck/blob/main/README.zh-TW.md) · [简体中文](https://github.com/a19901201/PromptDeck/blob/main/README.zh-CN.md)
