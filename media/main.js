@@ -10,7 +10,6 @@
   const composer = document.getElementById('composer');
   const addButton = document.getElementById('addButton');
   const addFolderButton = document.getElementById('addFolderButton');
-  const settingsButton = document.getElementById('settingsButton');
 
   // 後備文字：狀態訊息尚未抵達時仍可正常顯示（以英文為準）。
   const DEFAULT_STRINGS = {
@@ -28,8 +27,7 @@
     deleteFolderTitle: 'Delete folder',
     deleteFolderAria: 'Delete folder {name}',
     folderNamePlaceholder: 'Folder name',
-    newFolderLabel: 'New folder name',
-    settingsTitle: 'PromptDeck settings'
+    newFolderLabel: 'New folder name'
   };
 
   const state = { folders: [], prompts: [], fontSize: 13, language: 'en', strings: DEFAULT_STRINGS };
@@ -623,12 +621,6 @@
   }
 
   addFolderButton.addEventListener('click', startFolderCreate);
-
-  if (settingsButton) {
-    settingsButton.addEventListener('click', function () {
-      post({ type: 'openSettings' });
-    });
-  }
 
   /* ---------- extension messages ---------- */
 

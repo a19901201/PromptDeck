@@ -23,7 +23,6 @@ export interface WebviewStrings {
   deleteFolderAria: string;
   folderNamePlaceholder: string;
   newFolderLabel: string;
-  settingsTitle: string;
   foldersLabel: string;
   newFolderTitle: string;
   addPromptTitle: string;
@@ -90,7 +89,6 @@ const EN: PromptStrings = {
     deleteFolderAria: 'Delete folder {name}',
     folderNamePlaceholder: 'Folder name',
     newFolderLabel: 'New folder name',
-    settingsTitle: 'PromptDeck settings',
     foldersLabel: 'Folders',
     newFolderTitle: 'New folder',
     addPromptTitle: 'Add prompt',
@@ -151,7 +149,6 @@ const ZH_TW: PromptStrings = {
     deleteFolderAria: '刪除資料夾 {name}',
     folderNamePlaceholder: '資料夾名稱',
     newFolderLabel: '新資料夾名稱',
-    settingsTitle: 'PromptDeck 設定',
     foldersLabel: '資料夾',
     newFolderTitle: '新增資料夾',
     addPromptTitle: '新增提示詞',
@@ -212,7 +209,6 @@ const ZH_CN: PromptStrings = {
     deleteFolderAria: '删除文件夹 {name}',
     folderNamePlaceholder: '文件夹名称',
     newFolderLabel: '新文件夹名称',
-    settingsTitle: 'PromptDeck 设置',
     foldersLabel: '文件夹',
     newFolderTitle: '新建文件夹',
     addPromptTitle: '新增提示词',
@@ -273,7 +269,6 @@ const JA: PromptStrings = {
     deleteFolderAria: 'フォルダー {name} を削除',
     folderNamePlaceholder: 'フォルダー名',
     newFolderLabel: '新しいフォルダー名',
-    settingsTitle: 'PromptDeck 設定',
     foldersLabel: 'フォルダー',
     newFolderTitle: '新しいフォルダー',
     addPromptTitle: 'プロンプトを追加',
