@@ -16,7 +16,6 @@ interface WebviewState {
 /** Webview 送進擴充功能的訊息。 */
 type IncomingMessage =
   | { type: 'ready' }
-  | { type: 'openSettings' }
   | { type: 'addPrompt'; text?: string; folderId?: string }
   | { type: 'updatePrompt'; id?: string; text?: string }
   | { type: 'deletePrompt'; id?: string }
@@ -105,9 +104,6 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
     switch (message.type) {
       case 'ready':
         await this.postState();
-        return;
-      case 'openSettings':
-        await vscode.commands.executeCommand('promptdeck.openSettings');
         return;
       case 'addPrompt': {
         if (typeof message.text !== 'string') {
@@ -246,7 +242,6 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
 <body>
   <header class="toolbar">
     <div class="folder-bar" id="folderBar" role="tablist" aria-label="${strings.foldersLabel}"></div>
-    <button class="toolbar-button" id="settingsButton" type="button" title="${strings.settingsTitle}" aria-label="${strings.settingsTitle}">${svgIcon(SETTINGS_ICON, 16)}</button>
     <button class="toolbar-button" id="addFolderButton" type="button" title="${strings.newFolderTitle}" aria-label="${strings.newFolderTitle}">${svgIcon(FOLDER_PLUS_ICON, 16)}</button>
   </header>
   <main class="list" id="list" aria-live="polite"></main>
@@ -268,18 +263,6 @@ function svgIcon(paths: readonly string[], size: number, viewBox = '0 0 16 16', 
   const body = paths.map((d) => `<path d="${d}" />`).join('');
   return `<svg viewBox="${viewBox}" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`;
 }
-
-const SETTINGS_ICON = [
-  'M1.5 3.5h4.9',
-  'M9.1 3.5h5.4',
-  'M7.5 1.9a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2',
-  'M1.5 8h1.4',
-  'M5.6 8h8.9',
-  'M4 6.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2',
-  'M1.5 12.5h7.4',
-  'M11.6 12.5h2.9',
-  'M10 10.9a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2'
-];
 
 const FOLDER_PLUS_ICON = [
   'M1.5 5.5a1.5 1.5 0 0 1 1.5-1.5h2.7l1.6 2h5.7a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H3a1.5 1.5 0 0 1-1.5-1.5z',
