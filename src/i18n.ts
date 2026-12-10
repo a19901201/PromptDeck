@@ -21,6 +21,10 @@ export interface WebviewStrings {
   confirmDeleteTitle: string;
   deleteFolderTitle: string;
   deleteFolderAria: string;
+  folderMenuTitle: string;
+  folderMenuAria: string;
+  renameFolderTitle: string;
+  editTitle: string;
   folderNamePlaceholder: string;
   newFolderLabel: string;
   foldersLabel: string;
@@ -87,6 +91,10 @@ const EN: PromptStrings = {
     confirmDeleteTitle: 'Click again to delete',
     deleteFolderTitle: 'Delete folder',
     deleteFolderAria: 'Delete folder {name}',
+    folderMenuTitle: 'Folder actions',
+    folderMenuAria: 'Folder actions for {name}',
+    renameFolderTitle: 'Rename folder',
+    editTitle: 'Edit prompt',
     folderNamePlaceholder: 'Folder name',
     newFolderLabel: 'New folder name',
     foldersLabel: 'Folders',
@@ -147,6 +155,10 @@ const ZH_TW: PromptStrings = {
     confirmDeleteTitle: '再點一次即刪除',
     deleteFolderTitle: '刪除資料夾',
     deleteFolderAria: '刪除資料夾 {name}',
+    folderMenuTitle: '資料夾操作',
+    folderMenuAria: '資料夾操作：{name}',
+    renameFolderTitle: '重新命名資料夾',
+    editTitle: '編輯提示詞',
     folderNamePlaceholder: '資料夾名稱',
     newFolderLabel: '新資料夾名稱',
     foldersLabel: '資料夾',
@@ -207,6 +219,10 @@ const ZH_CN: PromptStrings = {
     confirmDeleteTitle: '再次点击即删除',
     deleteFolderTitle: '删除文件夹',
     deleteFolderAria: '删除文件夹 {name}',
+    folderMenuTitle: '文件夹操作',
+    folderMenuAria: '文件夹操作：{name}',
+    renameFolderTitle: '重命名文件夹',
+    editTitle: '编辑提示词',
     folderNamePlaceholder: '文件夹名称',
     newFolderLabel: '新文件夹名称',
     foldersLabel: '文件夹',
@@ -267,6 +283,10 @@ const JA: PromptStrings = {
     confirmDeleteTitle: 'もう一度クリックで削除',
     deleteFolderTitle: 'フォルダーを削除',
     deleteFolderAria: 'フォルダー {name} を削除',
+    folderMenuTitle: 'フォルダーの操作',
+    folderMenuAria: 'フォルダー {name} の操作',
+    renameFolderTitle: 'フォルダー名を変更',
+    editTitle: 'プロンプトを編集',
     folderNamePlaceholder: 'フォルダー名',
     newFolderLabel: '新しいフォルダー名',
     foldersLabel: 'フォルダー',
