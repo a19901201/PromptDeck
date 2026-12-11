@@ -2,7 +2,7 @@
 
 ## 0.1.7
 - README 三語徽章統一：標籤改為「平台 + 指標」寫法，配色統一為主題綠 `#67ac09`，Marketplace 與 Open VSX 徽章不再有色差
-- Marketplace 商品頁強化：新增 `galleryBanner` 深色主題綠標頭、分類加入 `Productivity`（取代泛用的 `Other`）、Q&A 入口改指向 GitHub Issues
+- Marketplace 商品頁強化：新增 `galleryBanner` 深色主題綠標頭、分類改為 `AI`、`Machine Learning`、`Snippets`（`Productivity` 非 Marketplace 合法分類，發布時會被拒），Q&A 入口改指向 GitHub Issues
 - 宣告 `capabilities`：支援未受信任工作區與虛擬工作區，並在擴充功能頁說明原因，企業環境採用時少一層疑慮
 - README 三語補上 Issues 問題回報與 CHANGELOG 版本歷程連結，商品頁可直接跳到對應位置
 
