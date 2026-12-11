@@ -153,7 +153,7 @@ npm run package
 - 支持哪些编辑器？见上方「支持的编辑器」。
 - 界面语言有哪些？英文、繁体中文、简体中文、日文，默认跟随编辑器显示语言。
 
-MIT License，详见 [LICENSE](https://github.com/a19901201/PromptDeck/blob/main/LICENSE)。
+MIT License，详见 [LICENSE](https://github.com/a19901201/PromptDeck/blob/main/LICENSE)。问题反馈请到 [Issues](https://github.com/a19901201/PromptDeck/issues)，版本历程见 [CHANGELOG.md](https://github.com/a19901201/PromptDeck/blob/main/CHANGELOG.md)。
 
 - 0.1.0 写在 `globalState` 的既有数据，会在 0.1.1 首次启动时自动迁移进 JSON 文件
 - 不读取工作区文件、不修改用户代码、不发送任何网络请求、不收集遥测
