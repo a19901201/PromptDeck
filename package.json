@@ -2,17 +2,21 @@
   "name": "promptdeck",
   "displayName": "PromptDeck",
   "description": "Cross-project AI prompt staging sidebar for prompt workflows: folders, drag-and-drop ordering, and one-click copy. Works in VS Code, VSCodium, code-server and other VS Code-compatible editors.",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "publisher": "a19901201",
   "license": "MIT",
   "icon": "resources/logo.png",
+  "galleryBanner": {
+    "color": "#1f2a0d",
+    "theme": "dark"
+  },
   "engines": {
     "vscode": "^1.85.0"
   },
   "categories": [
     "AI",
     "Machine Learning",
-    "Other"
+    "Productivity"
   ],
   "keywords": [
     "prompt",
@@ -54,8 +58,19 @@
     "url": "https://github.com/a19901201/PromptDeck/issues"
   },
   "homepage": "https://github.com/a19901201/PromptDeck#readme",
+  "qna": "https://github.com/a19901201/PromptDeck/issues",
   "main": "./out/extension.js",
   "activationEvents": [],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true,
+      "description": "PromptDeck only reads and writes its own prompts.json, either in global storage or in a path you choose, and never executes workspace code."
+    },
+    "virtualWorkspaces": {
+      "supported": true,
+      "description": "PromptDeck needs no workspace files, so it behaves the same in virtual workspaces."
+    }
+  },
   "contributes": {
     "viewsContainers": {
       "activitybar": [

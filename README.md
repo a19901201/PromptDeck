@@ -164,4 +164,4 @@ Before publishing, make sure `version`, `publisher`, and `repository` in `packag
 - **Which editors are supported?** See "Supported editors" above.
 - **Which languages does the UI support?** English, Traditional Chinese, Simplified Chinese, and Japanese; the default follows the VS Code display language.
 
-MIT License, see [LICENSE](https://github.com/a19901201/PromptDeck/blob/main/LICENSE).
+MIT License, see [LICENSE](https://github.com/a19901201/PromptDeck/blob/main/LICENSE). Report problems in [Issues](https://github.com/a19901201/PromptDeck/issues), and see [CHANGELOG.md](https://github.com/a19901201/PromptDeck/blob/main/CHANGELOG.md) for the version history.
