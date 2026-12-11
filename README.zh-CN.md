@@ -1,12 +1,27 @@
 # PromptDeck
 
-[![VS Marketplace](https://vsmarketplacebadges.dev/version/a19901201.promptdeck.svg?label=Marketplace)](https://marketplace.visualstudio.com/items?itemName=a19901201.promptdeck)
-[![Installs](https://vsmarketplacebadges.dev/installs/a19901201.promptdeck.svg?label=installs)](https://marketplace.visualstudio.com/items?itemName=a19901201.promptdeck)
+[![Open VSX downloads](https://img.shields.io/open-vsx/dt/a19901201/promptdeck?label=downloads)](https://open-vsx.org/extension/a19901201/promptdeck)
+[![VS Marketplace installs](https://vsmarketplacebadges.dev/installs/a19901201.promptdeck.svg?label=VS%20Marketplace%20installs)](https://marketplace.visualstudio.com/items?itemName=a19901201.promptdeck)
+[![Open VSX version](https://img.shields.io/open-vsx/v/a19901201/promptdeck?label=Open%20VSX)](https://open-vsx.org/extension/a19901201/promptdeck)
+[![Rating](https://img.shields.io/open-vsx/rating/a19901201/promptdeck)](https://open-vsx.org/extension/a19901201/promptdeck/reviews)
 [![License](https://img.shields.io/github/license/a19901201/PromptDeck)](https://github.com/a19901201/PromptDeck/blob/main/LICENSE)
 
 [English](README.md) · [繁體中文](README.zh-TW.md) · **简体中文**
 
 可复用的 AI 提示词暂存侧边栏：一份清单、跨项目共用，支持文件夹分类、拖拽排序与一键复制。适用于 VS Code，以及在 Open VSX 生态下运行的 VS Code 兼容编辑器（VSCodium、code-server、openvscode-server、Gitpod、Eclipse Theia、Cursor、Windsurf、Coder）。
+
+## 界面预览
+
+<p>
+  <img src="https://raw.githubusercontent.com/a19901201/PromptDeck/main/assets/sidebar-dark.png" width="300" alt="深色主题下的 PromptDeck 侧边栏，包含文件夹标签与提示词卡片" />
+  <img src="https://raw.githubusercontent.com/a19901201/PromptDeck/main/assets/sidebar-light.png" width="300" alt="浅色主题下的 PromptDeck 侧边栏，包含文件夹标签与提示词卡片" />
+</p>
+<p>
+  <img src="https://raw.githubusercontent.com/a19901201/PromptDeck/main/assets/settings-dark.png" width="580" alt="深色主题下的 PromptDeck 设置页" />
+</p>
+<p>
+  <img src="https://raw.githubusercontent.com/a19901201/PromptDeck/main/assets/settings-light.png" width="580" alt="浅色主题下的 PromptDeck 设置页" />
+</p>
 
 ## 为什么需要它
 
@@ -30,6 +45,8 @@
 - 深色与浅色自适应：所有颜色取自 VS Code 主题变量，跟随用户当前主题
 
 ## 安装
+
+上方下载数取自 Open VSX，它是 VSCodium、code-server、Cursor、Windsurf 等大多数 VS Code 兼容编辑器的默认来源；Marketplace 安装数只涵盖从 Microsoft 商店取得扩展的编辑器。两者是同一份扩展在不同商店的计数，发布版本一致。
 
 - VS Code Marketplace：搜索 `PromptDeck`，或[直接打开扩展页面](https://marketplace.visualstudio.com/items?itemName=a19901201.promptdeck)
 - Open VSX：搜索 `PromptDeck`，或[直接打开扩展页面](https://open-vsx.org/extension/a19901201/promptdeck)
