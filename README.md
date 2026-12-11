@@ -1,12 +1,27 @@
 # PromptDeck
 
-[![VS Marketplace](https://vsmarketplacebadges.dev/version/a19901201.promptdeck.svg?label=Marketplace)](https://marketplace.visualstudio.com/items?itemName=a19901201.promptdeck)
-[![Installs](https://vsmarketplacebadges.dev/installs/a19901201.promptdeck.svg?label=installs)](https://marketplace.visualstudio.com/items?itemName=a19901201.promptdeck)
-[![License](https://img.shields.io/github/license/a19901201/PromptDeck)](https://github.com/a19901201/PromptDeck/blob/main/LICENSE)
+[![Open VSX downloads](https://img.shields.io/open-vsx/dt/a19901201/promptdeck?label=Open%20VSX%20downloads&color=67ac09)](https://open-vsx.org/extension/a19901201/promptdeck)
+[![VS Marketplace installs](https://vsmarketplacebadges.dev/installs/a19901201.promptdeck.svg?label=VS%20Marketplace%20installs&color=67ac09)](https://marketplace.visualstudio.com/items?itemName=a19901201.promptdeck)
+[![Open VSX version](https://img.shields.io/open-vsx/v/a19901201/promptdeck?label=Open%20VSX%20version&color=67ac09)](https://open-vsx.org/extension/a19901201/promptdeck)
+[![Open VSX rating](https://img.shields.io/open-vsx/rating/a19901201/promptdeck?label=Open%20VSX%20rating&color=67ac09)](https://open-vsx.org/extension/a19901201/promptdeck/reviews)
+[![License](https://img.shields.io/github/license/a19901201/PromptDeck?color=67ac09)](https://github.com/a19901201/PromptDeck/blob/main/LICENSE)
 
 **English** · [繁體中文](https://github.com/a19901201/PromptDeck/blob/main/README.zh-TW.md) · [简体中文](https://github.com/a19901201/PromptDeck/blob/main/README.zh-CN.md)
 
 A reusable AI prompt staging sidebar for VS Code and other VS Code–compatible editors: one list, shared across every project, with folders, drag-and-drop ordering, and one-click copy.
+
+## Screenshots
+
+<p>
+  <img src="https://raw.githubusercontent.com/a19901201/PromptDeck/main/assets/sidebar-dark.png" width="300" alt="PromptDeck sidebar in a dark theme, showing folder tabs and prompt cards" />
+  <img src="https://raw.githubusercontent.com/a19901201/PromptDeck/main/assets/sidebar-light.png" width="300" alt="PromptDeck sidebar in a light theme, showing folder tabs and prompt cards" />
+</p>
+<p>
+  <img src="https://raw.githubusercontent.com/a19901201/PromptDeck/main/assets/settings-dark.png" width="580" alt="PromptDeck settings page in a dark theme" />
+</p>
+<p>
+  <img src="https://raw.githubusercontent.com/a19901201/PromptDeck/main/assets/settings-light.png" width="580" alt="PromptDeck settings page in a light theme" />
+</p>
 
 ## Why PromptDeck
 
@@ -30,6 +45,8 @@ Half-formed prompts, debugging phrasings, and the project context you paste into
 - **Theme aware**: every colour comes from VS Code theme variables, so light and dark themes are handled automatically
 
 ## Install
+
+The download count above tracks Open VSX, the default registry for VSCodium, code-server, Cursor, Windsurf and most other VS Code-compatible editors. The Marketplace install count only covers editors that resolve extensions from Microsoft's registry, so the two numbers are separate views of the same extension; both listings ship the same version.
 
 - VS Code Marketplace: search for `PromptDeck` or [open the extension page](https://marketplace.visualstudio.com/items?itemName=a19901201.promptdeck)
 - Open VSX: search for `PromptDeck` or [open the extension page](https://open-vsx.org/extension/a19901201/promptdeck)
@@ -147,4 +164,4 @@ Before publishing, make sure `version`, `publisher`, and `repository` in `packag
 - **Which editors are supported?** See "Supported editors" above.
 - **Which languages does the UI support?** English, Traditional Chinese, Simplified Chinese, and Japanese; the default follows the VS Code display language.
 
-MIT License, see [LICENSE](https://github.com/a19901201/PromptDeck/blob/main/LICENSE).
+MIT License, see [LICENSE](https://github.com/a19901201/PromptDeck/blob/main/LICENSE). Report problems in [Issues](https://github.com/a19901201/PromptDeck/issues), and see [CHANGELOG.md](https://github.com/a19901201/PromptDeck/blob/main/CHANGELOG.md) for the version history.

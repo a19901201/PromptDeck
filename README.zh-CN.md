@@ -1,12 +1,27 @@
 # PromptDeck
 
-[![VS Marketplace](https://vsmarketplacebadges.dev/version/a19901201.promptdeck.svg?label=Marketplace)](https://marketplace.visualstudio.com/items?itemName=a19901201.promptdeck)
-[![Installs](https://vsmarketplacebadges.dev/installs/a19901201.promptdeck.svg?label=installs)](https://marketplace.visualstudio.com/items?itemName=a19901201.promptdeck)
-[![License](https://img.shields.io/github/license/a19901201/PromptDeck)](https://github.com/a19901201/PromptDeck/blob/main/LICENSE)
+[![Open VSX downloads](https://img.shields.io/open-vsx/dt/a19901201/promptdeck?label=Open%20VSX%20downloads&color=67ac09)](https://open-vsx.org/extension/a19901201/promptdeck)
+[![VS Marketplace installs](https://vsmarketplacebadges.dev/installs/a19901201.promptdeck.svg?label=VS%20Marketplace%20installs&color=67ac09)](https://marketplace.visualstudio.com/items?itemName=a19901201.promptdeck)
+[![Open VSX version](https://img.shields.io/open-vsx/v/a19901201/promptdeck?label=Open%20VSX%20version&color=67ac09)](https://open-vsx.org/extension/a19901201/promptdeck)
+[![Open VSX rating](https://img.shields.io/open-vsx/rating/a19901201/promptdeck?label=Open%20VSX%20rating&color=67ac09)](https://open-vsx.org/extension/a19901201/promptdeck/reviews)
+[![License](https://img.shields.io/github/license/a19901201/PromptDeck?color=67ac09)](https://github.com/a19901201/PromptDeck/blob/main/LICENSE)
 
 [English](README.md) · [繁體中文](README.zh-TW.md) · **简体中文**
 
 可复用的 AI 提示词暂存侧边栏：一份清单、跨项目共用，支持文件夹分类、拖拽排序与一键复制。适用于 VS Code，以及在 Open VSX 生态下运行的 VS Code 兼容编辑器（VSCodium、code-server、openvscode-server、Gitpod、Eclipse Theia、Cursor、Windsurf、Coder）。
+
+## 界面预览
+
+<p>
+  <img src="https://raw.githubusercontent.com/a19901201/PromptDeck/main/assets/sidebar-dark.png" width="300" alt="深色主题下的 PromptDeck 侧边栏，包含文件夹标签与提示词卡片" />
+  <img src="https://raw.githubusercontent.com/a19901201/PromptDeck/main/assets/sidebar-light.png" width="300" alt="浅色主题下的 PromptDeck 侧边栏，包含文件夹标签与提示词卡片" />
+</p>
+<p>
+  <img src="https://raw.githubusercontent.com/a19901201/PromptDeck/main/assets/settings-dark.png" width="580" alt="深色主题下的 PromptDeck 设置页" />
+</p>
+<p>
+  <img src="https://raw.githubusercontent.com/a19901201/PromptDeck/main/assets/settings-light.png" width="580" alt="浅色主题下的 PromptDeck 设置页" />
+</p>
 
 ## 为什么需要它
 
@@ -30,6 +45,8 @@
 - 深色与浅色自适应：所有颜色取自 VS Code 主题变量，跟随用户当前主题
 
 ## 安装
+
+上方下载数取自 Open VSX，它是 VSCodium、code-server、Cursor、Windsurf 等大多数 VS Code 兼容编辑器的默认来源；Marketplace 安装数只涵盖从 Microsoft 商店取得扩展的编辑器。两者是同一份扩展在不同商店的计数，发布版本一致。
 
 - VS Code Marketplace：搜索 `PromptDeck`，或[直接打开扩展页面](https://marketplace.visualstudio.com/items?itemName=a19901201.promptdeck)
 - Open VSX：搜索 `PromptDeck`，或[直接打开扩展页面](https://open-vsx.org/extension/a19901201/promptdeck)
@@ -136,7 +153,7 @@ npm run package
 - 支持哪些编辑器？见上方「支持的编辑器」。
 - 界面语言有哪些？英文、繁体中文、简体中文、日文，默认跟随编辑器显示语言。
 
-MIT License，详见 [LICENSE](https://github.com/a19901201/PromptDeck/blob/main/LICENSE)。
+MIT License，详见 [LICENSE](https://github.com/a19901201/PromptDeck/blob/main/LICENSE)。问题反馈请到 [Issues](https://github.com/a19901201/PromptDeck/issues)，版本历程见 [CHANGELOG.md](https://github.com/a19901201/PromptDeck/blob/main/CHANGELOG.md)。
 
 - 0.1.0 写在 `globalState` 的既有数据，会在 0.1.1 首次启动时自动迁移进 JSON 文件
 - 不读取工作区文件、不修改用户代码、不发送任何网络请求、不收集遥测
