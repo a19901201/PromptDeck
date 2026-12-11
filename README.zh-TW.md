@@ -1,9 +1,9 @@
 # PromptDeck
 
-[![Open VSX downloads](https://img.shields.io/open-vsx/dt/a19901201/promptdeck?label=downloads)](https://open-vsx.org/extension/a19901201/promptdeck)
+[![Open VSX downloads](https://img.shields.io/open-vsx/dt/a19901201/promptdeck?label=Open%20VSX%20downloads)](https://open-vsx.org/extension/a19901201/promptdeck)
 [![VS Marketplace installs](https://vsmarketplacebadges.dev/installs/a19901201.promptdeck.svg?label=VS%20Marketplace%20installs)](https://marketplace.visualstudio.com/items?itemName=a19901201.promptdeck)
-[![Open VSX version](https://img.shields.io/open-vsx/v/a19901201/promptdeck?label=Open%20VSX)](https://open-vsx.org/extension/a19901201/promptdeck)
-[![Rating](https://img.shields.io/open-vsx/rating/a19901201/promptdeck)](https://open-vsx.org/extension/a19901201/promptdeck/reviews)
+[![Open VSX version](https://img.shields.io/open-vsx/v/a19901201/promptdeck?label=Open%20VSX%20version&color=67ac09)](https://open-vsx.org/extension/a19901201/promptdeck)
+[![Open VSX rating](https://img.shields.io/open-vsx/rating/a19901201/promptdeck?label=Open%20VSX%20rating)](https://open-vsx.org/extension/a19901201/promptdeck/reviews)
 [![License](https://img.shields.io/github/license/a19901201/PromptDeck)](https://github.com/a19901201/PromptDeck/blob/main/LICENSE)
 
 [English](README.md) · **繁體中文** · [简体中文](README.zh-CN.md)
