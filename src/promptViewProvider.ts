@@ -120,7 +120,6 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
           return;
         }
         if (!this.storage.updatePrompt(message.id, message.text)) {
-          void vscode.window.showWarningMessage(currentStrings().native.promptTextEmpty);
           return;
         }
         break;

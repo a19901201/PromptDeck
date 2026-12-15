@@ -355,13 +355,14 @@ export class StorageManager {
     return { ...prompt };
   }
 
+  /** 更新提示詞文字；允許清空為空字串，僅找不到對應 id 時失敗。 */
   updatePrompt(id: string, text: string): boolean {
-    const trimmed = text.replace(/\r\n/g, '\n').trim();
+    const normalized = text.replace(/\r\n/g, '\n').trim();
     const prompt = this.prompts.find((item) => item.id === id);
-    if (!prompt || !trimmed) {
+    if (!prompt) {
       return false;
     }
-    prompt.text = trimmed;
+    prompt.text = normalized;
     this.persist();
     return true;
   }
