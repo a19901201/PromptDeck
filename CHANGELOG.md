@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.8
+- 修正卡片文字區選取文字時誤觸拖曳：編輯中停用整卡拖曳，檢視模式按住文字區時暫停卡片拖曳、放開後恢復，卡片其他區域仍可拖曳排序與跨資料夾移動
+- 編輯提示詞時可將文字全部清空並儲存為空白提示詞，不再被擋下或還原成原本內容；空內容卡片保有可點擊高度，仍可雙擊重新編輯
+- 新增 `Guard version bump` 工作流：main 的 PR 只要含非文件類變更，就必須調升 `package.json` 版本並同步 `package-lock.json` 與 `CHANGELOG.md`，否則擋下合併
+- `publish.yml` 補強：若 release 分支在已發布版本標籤之後仍有程式碼變更，發布流程直接失敗提醒 bump，不再默默略過
+
 ## 0.1.7
 - README 三語徽章統一：標籤改為「平台 + 指標」寫法，配色統一為主題綠 `#67ac09`，Marketplace 與 Open VSX 徽章不再有色差
 - Marketplace 商品頁強化：新增 `galleryBanner` 深色主題綠標頭、分類改為 `AI`、`Machine Learning`、`Snippets`（`Productivity` 非 Marketplace 合法分類，發布時會被拒），Q&A 入口改指向 GitHub Issues

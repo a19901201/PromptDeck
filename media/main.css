@@ -325,11 +325,13 @@ svg {
 .card-text {
   margin: 0;
   padding: 8px 10px 6px;
+  min-height: calc(var(--promptdeck-font-size, 13px) * 1.5 + 14px);
   font-size: var(--promptdeck-font-size, 13px);
   line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  cursor: pointer;
+  cursor: text;
+  user-select: text;
 }
 
 .card.used .card-text {
