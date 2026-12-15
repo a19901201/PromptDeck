@@ -18,6 +18,8 @@ jobs:
       OVSX_PAT: ${{ secrets.OVSX_PAT }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # 版本守門需要比對上次發布的 tag
 
       - uses: actions/setup-node@v4
         with:
@@ -47,6 +49,16 @@ jobs:
             -d "$QUERY" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const j=JSON.parse(d);const v=j.results[0].extensions[0].versions[0].version;console.log(v||'')}catch(e){console.log('')}})")
           echo "本地版本: $VERSION，Marketplace 最新版本: ${LATEST:-（無）}"
           if [ "$VERSION" = "$LATEST" ]; then
+            # 上次發布後若仍有程式碼變更，代表版本忘了 bump，直接失敗而不默默略過。
+            if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+              DOC_PATTERN='^(README([^/]*)?\.md|CHANGELOG\.md|LICENSE(\.md)?|\.github/.*|\.gitignore|\.vscodeignore)$'
+              CODE_CHANGED=$(git diff --name-only "v$VERSION..HEAD" | grep -vE "$DOC_PATTERN" | grep -v '^$' || true)
+              if [ -n "$CODE_CHANGED" ]; then
+                echo "::error::版本 $VERSION 已存在於 Marketplace，但 v$VERSION 之後仍有程式碼變更，請先 bump 版本再同步 release："
+                echo "$CODE_CHANGED"
+                exit 1
+              fi
+            fi
             echo "skip=true" >> "$GITHUB_OUTPUT"
             echo "::warning::版本 $VERSION 已存在於 Marketplace，本次不發布。要發新版請在 PR 中 bump package.json。"
             echo "### 未發布：版本 $VERSION 已存在於 Marketplace" >> "$GITHUB_STEP_SUMMARY"

@@ -461,9 +461,14 @@
     const card = document.createElement('div');
     card.className = 'card' + (prompt.used ? ' used' : '');
     card.dataset.id = prompt.id;
-    card.draggable = true;
+    // 編輯中停用整卡拖曳，避免選取編輯框文字時觸發拖拉。
+    card.draggable = editingId !== prompt.id;
 
     card.addEventListener('dragstart', function (event) {
+      if (!card.draggable) {
+        event.preventDefault();
+        return;
+      }
       draggingId = prompt.id;
       card.classList.add('dragging');
       if (event.dataTransfer) {
@@ -495,6 +500,17 @@
     text.title = t('editHint');
     text.addEventListener('dblclick', function () {
       beginEdit(prompt.id);
+    });
+
+    // 在文字區按住時暫時停用卡片拖曳，讓使用者能正常反白選取文字；
+    // 放開滑鼠後恢復，拖曳卡片其他區域仍可排序與跨資料夾移動。
+    function endTextPress() {
+      card.draggable = true;
+      window.removeEventListener('mouseup', endTextPress);
+    }
+    text.addEventListener('mousedown', function () {
+      card.draggable = false;
+      window.addEventListener('mouseup', endTextPress);
     });
     card.appendChild(text);
 
@@ -562,8 +578,9 @@
       }
       settled = true;
       editingId = null;
-      if (editor.value.trim() && editor.value !== prompt.text) {
-        post({ type: 'updatePrompt', id: prompt.id, text: editor.value });
+      const next = editor.value.replace(/\r\n/g, '\n').trim();
+      if (next !== prompt.text) {
+        post({ type: 'updatePrompt', id: prompt.id, text: next });
       } else {
         renderList();
       }

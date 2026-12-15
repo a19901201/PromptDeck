@@ -1,0 +1,77 @@
+name: Guard version bump
+
+# main 的 PR 只要含非文件類變更，就必須調升版本並同步鎖檔與 CHANGELOG：
+#   1. package.json 版本必須大於 main 目前版本（semver 比較）
+#   2. package-lock.json（root 與 packages[""]）版本需與 package.json 一致
+#   3. CHANGELOG.md 需有「## <新版本>」段落
+# 任一未達成即失敗，避免變更合入 main 後同步到 release 時，
+# 因版本與線上相同而被 publish.yml 略過、實際上沒有發布。
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  version-bump:
+    name: version-bump
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Require version bump for code changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          DOC_PATTERN='^(README([^/]*)?\.md|CHANGELOG\.md|LICENSE(\.md)?|\.github/.*|\.gitignore|\.vscodeignore)$'
+          FILES=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")
+          CODE=$(echo "$FILES" | grep -vE "$DOC_PATTERN" | grep -v '^$' || true)
+          if [ -z "$CODE" ]; then
+            echo "本次 PR 僅變更文件類檔案，不要求版本 bump"
+            exit 0
+          fi
+
+          echo "本次 PR 含非文件類變更："
+          echo "$CODE"
+
+          BASE_VERSION=$(git show "$BASE_SHA:package.json" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>console.log(JSON.parse(d).version))")
+          HEAD_VERSION=$(node -p "require('./package.json').version")
+          LOCK_VERSION=$(node -p "require('./package-lock.json').version")
+          ROOT_LOCK_VERSION=$(node -p "require('./package-lock.json').packages[''].version")
+          echo "main 版本：$BASE_VERSION，PR 版本：$HEAD_VERSION"
+
+          node -e "
+            const [base, head] = process.argv.slice(1);
+            const parse = (v) => String(v).split('.').map((n) => Number(n) || 0);
+            const a = parse(head);
+            const b = parse(base);
+            let cmp = 0;
+            for (let i = 0; i < 3; i += 1) {
+              if ((a[i] || 0) !== (b[i] || 0)) {
+                cmp = (a[i] || 0) > (b[i] || 0) ? 1 : -1;
+                break;
+              }
+            }
+            if (cmp <= 0) {
+              console.error('::error::PR 含程式碼變更但 package.json 版本未調升（main: ' + base + '，PR: ' + head + '），請 bump 版本。');
+              process.exit(1);
+            }
+          " "$BASE_VERSION" "$HEAD_VERSION"
+
+          if [ "$LOCK_VERSION" != "$HEAD_VERSION" ] || [ "$ROOT_LOCK_VERSION" != "$HEAD_VERSION" ]; then
+            echo "::error::package-lock.json 版本（$LOCK_VERSION / $ROOT_LOCK_VERSION）與 package.json（$HEAD_VERSION）不一致，請同步鎖檔。"
+            exit 1
+          fi
+
+          if ! grep -q "^## ${HEAD_VERSION}" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md 找不到「## ${HEAD_VERSION}」段落，請補上本次版本說明。"
+            exit 1
+          fi
+
+          echo "版本 bump 檢查通過"
