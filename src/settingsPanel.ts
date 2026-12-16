@@ -64,7 +64,11 @@ export class SettingsPanel {
   private readonly disposables: vscode.Disposable[] = [];
   private status = '';
 
-  public static show(extensionUri: vscode.Uri, storage: StorageManager): void {
+  public static show(
+    extensionUri: vscode.Uri,
+    storage: StorageManager,
+    onPreviewFontSize?: (fontSize: number) => void
+  ): void {
     if (SettingsPanel.current) {
       SettingsPanel.current.panel.reveal(vscode.ViewColumn.Active);
       SettingsPanel.current.render();
@@ -81,13 +85,14 @@ export class SettingsPanel {
         localResourceRoots: [vscode.Uri.joinPath(extensionUri, MEDIA_FOLDER)]
       }
     );
-    SettingsPanel.current = new SettingsPanel(panel, extensionUri, storage);
+    SettingsPanel.current = new SettingsPanel(panel, extensionUri, storage, onPreviewFontSize);
   }
 
   private constructor(
     private readonly panel: vscode.WebviewPanel,
     private readonly extensionUri: vscode.Uri,
-    private readonly storage: StorageManager
+    private readonly storage: StorageManager,
+    private readonly onPreviewFontSize?: (fontSize: number) => void
   ) {
     this.render();
     this.panel.webview.onDidReceiveMessage(
@@ -152,8 +157,18 @@ export class SettingsPanel {
         this.render();
         return;
       }
+      case 'previewFontSize': {
+        // 即時預覽只送到前端暫存，不寫入設定檔，也不回寫輸入框。
+        if (this.onPreviewFontSize) {
+          this.onPreviewFontSize(normalizeFontSize(message.value));
+        }
+        return;
+      }
       case 'updateFontSize': {
-        await config.update('fontSize', normalizeFontSize(message.value), vscode.ConfigurationTarget.Global);
+        const value = normalizeFontSize(message.value);
+        if (config.get<number>('fontSize', 13) !== value) {
+          await config.update('fontSize', value, vscode.ConfigurationTarget.Global);
+        }
         this.status = strings.saved;
         await this.postValues();
         return;

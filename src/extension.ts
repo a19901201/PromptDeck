@@ -14,7 +14,9 @@ export function activate(context: vscode.ExtensionContext): void {
   );
   context.subscriptions.push(
     vscode.commands.registerCommand('promptdeck.openSettings', () => {
-      SettingsPanel.show(context.extensionUri, storage);
+      SettingsPanel.show(context.extensionUri, storage, (fontSize) => {
+        provider.previewFontSize(fontSize);
+      });
     })
   );
 
@@ -28,6 +30,14 @@ export function activate(context: vscode.ExtensionContext): void {
         if (event.affectsConfiguration('promptdeck.language')) {
           // 靜態文字寫在 HTML 內，換語系需要重建頁面。
           provider.reloadHtml();
+          return;
+        }
+        // 只有字體大小變更時走輕量路徑，僅更新 CSS 變數，不重建清單。
+        if (
+          event.affectsConfiguration('promptdeck.fontSize') &&
+          !event.affectsConfiguration('promptdeck.storagePath')
+        ) {
+          provider.refreshFontSize();
           return;
         }
         provider.refresh();
