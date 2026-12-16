@@ -767,9 +767,25 @@
 
   /* ---------- extension messages ---------- */
 
+  /** 只改 CSS 變數，不重建卡片清單；字體縮放與設定頁即時預覽用。 */
+  function applyFontSize(fontSize) {
+    if (typeof fontSize !== 'number' || !isFinite(fontSize)) {
+      return;
+    }
+    state.fontSize = Math.min(24, Math.max(11, Math.round(fontSize)));
+    document.documentElement.style.setProperty('--promptdeck-font-size', state.fontSize + 'px');
+  }
+
   window.addEventListener('message', function (event) {
     const message = event.data;
-    if (!message || message.type !== 'state') {
+    if (!message) {
+      return;
+    }
+    if (message.type === 'fontSize') {
+      applyFontSize(message.fontSize);
+      return;
+    }
+    if (message.type !== 'state') {
       return;
     }
     applyState(message.state || {});
