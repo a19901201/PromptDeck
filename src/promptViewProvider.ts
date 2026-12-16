@@ -80,6 +80,31 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
     this.view.webview.html = this.getHtml(this.view.webview);
   }
 
+  /**
+   * 只更新卡片文字大小：送出輕量訊息讓前端改 CSS 變數，
+   * 不重傳整包狀態，避免字體縮放時重建整個清單造成延遲。
+   */
+  refreshFontSize(): void {
+    this.postFontSize(readConfig().fontSize);
+  }
+
+  /** 設定頁按住上下鍵時的即時預覽：僅暫存於前端，不寫入設定檔。 */
+  previewFontSize(fontSize: number): void {
+    this.postFontSize(fontSize);
+  }
+
+  private postFontSize(fontSize: unknown): void {
+    if (!this.view) {
+      return;
+    }
+    const parsed = typeof fontSize === 'number' ? fontSize : Number.parseInt(String(fontSize ?? ''), 10);
+    if (!Number.isFinite(parsed)) {
+      return;
+    }
+    const value = Math.min(24, Math.max(11, Math.round(parsed)));
+    void this.view.webview.postMessage({ type: 'fontSize', fontSize: value });
+  }
+
   private async postState(): Promise<void> {
     if (!this.view) {
       return;
