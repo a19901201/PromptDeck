@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.10
+- Marketplace 與 Open VSX 的顯示名稱改為 `PromptDeck: AI Prompt Sidebar`，讓列表更容易被找到，也更容易與名稱相近的擴充區分；擴充 ID `a19901201.promptdeck` 維持不變
+
 ## 0.1.9
 - 修正設定頁調整卡片文字大小時按住上下鍵會延遲、一步一步慢慢跳的問題：按住鍵盤當下以 `requestAnimationFrame` 節流即時預覽字體，實際寫入設定檔改為停止按鍵 200ms 後才防抖存檔一次，編輯中也不再把舊值回寫輸入框
 - 側邊欄字體更新改走輕量訊息：只更新 `--promptdeck-font-size` CSS 變數，不再重傳整包狀態，也不再重建資料夾與卡片清單
