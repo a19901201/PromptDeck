@@ -1,6 +1,7 @@
 .vscode/**
 .github/**
 .cline-bg/**
+.clinerules/**
 src/**
 node_modules/**
 out/**/*.map
