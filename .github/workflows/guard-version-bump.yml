@@ -29,7 +29,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
-          DOC_PATTERN='^(README([^/]*)?\.md|CHANGELOG\.md|LICENSE(\.md)?|\.github/.*|\.gitignore|\.vscodeignore)$'
+          DOC_PATTERN='^(README([^/]*)?\.md|CHANGELOG\.md|LICENSE(\.md)?|\.github/.*|\.clinerules/.*|\.gitignore|\.vscodeignore)$'
           FILES=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")
           CODE=$(echo "$FILES" | grep -vE "$DOC_PATTERN" | grep -v '^$' || true)
           if [ -z "$CODE" ]; then

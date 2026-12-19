@@ -142,6 +142,14 @@ npm run package
 
 發佈前請確認 `package.json` 的 `version`、`publisher`、`repository` 與實際狀況一致。Marketplace 不接受重複版本，要發新版必須在 PR 中 bump `version`。
 
+發佈檢查清單（只推 `dev` 不會發佈）：
+
+1. 在 `dev` 調整 `package.json` 的 `version`、`package-lock.json` 兩處版本，並於 `CHANGELOG.md` 新增 `## <version>` 段落
+2. 開 PR 前先在 `dev` 執行 `git merge origin/main`：`main` 採 squash 合併，歷史會與 `dev` 分歧，不先合併幾乎必定衝突；解完衝突（保留新版本與新 CHANGELOG 段落）再 push
+3. 開 PR `dev → main`（需通過 `Guard version bump`）並以 squash 合併
+4. 開 PR `main → release` 並合併，這一步才會觸發 `Publish Extension`
+5. 確認工作流全部步驟成功且已建立 `v<version>` GitHub Release，最後把 `origin/main` 合併回 `dev` 並 push
+
 ## 常見問題
 
 - 提示詞會跟著專案走嗎？不會。全部存在全域的 JSON 檔，切換工作區或開啟遠端資料夾都共用同一份清單。

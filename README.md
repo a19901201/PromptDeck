@@ -153,6 +153,14 @@ Publishing is automated: GitHub Actions publishes when the `release` branch rece
 
 Before publishing, make sure `version`, `publisher`, and `repository` in `package.json` match reality. Marketplaces reject duplicate versions, so every release needs a version bump in its PR.
 
+Release checklist (pushing to `dev` alone publishes nothing):
+
+1. On `dev`, bump `version` in `package.json` and both places in `package-lock.json`, and add a `## <version>` section to `CHANGELOG.md`
+2. Run `git merge origin/main` on `dev` first — `main` uses squash merges, so its history diverges and a PR is otherwise almost always conflicted; resolve conflicts (keep the new version and CHANGELOG section), then `git push`
+3. Open a PR `dev → main` (the `Guard version bump` check must pass) and squash-merge it
+4. Open a PR `main → release` and merge it — this is what triggers `Publish Extension`
+5. Confirm the run succeeded (all publish steps and the `v<version>` GitHub Release), then merge `origin/main` back into `dev` and push
+
 ## FAQ
 
 - **Do prompts follow the project?** No. They are stored once in a global JSON file that every workspace shares.
